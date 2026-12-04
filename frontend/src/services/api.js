@@ -9,6 +9,14 @@ export const BACKEND_URL = (envUrl && !envUrl.includes('backend:'))
   ? envUrl.replace(/\/+$/, '')
   : DEFAULT_BACKEND_URL;
 
+// File API mengembalikan path relatif (/files/...). Browser harus diberi
+// origin backend agar gambar tidak dicari dari origin frontend.
+export function resolveFileUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  return `${BACKEND_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 const api = axios.create({
   baseURL: BACKEND_URL,
   timeout: 15000,

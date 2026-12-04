@@ -10,6 +10,25 @@ class ApiConfig {
     return productionUrl;
   }
 
+  /// Mengubah path file API (/files/...) menjadi URL absolut backend.
+  static String fileUrl(String? path) {
+    if (path == null || path.isEmpty) return '';
+    if (path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('data:') ||
+        path.startsWith('blob:')) {
+      return path;
+    }
+    final origin = baseUrl.replaceFirst(RegExp(r'/api/?$'), '');
+    return '$origin${path.startsWith('/') ? '' : '/'}$path';
+  }
+
+  /// Menormalkan URL dari backend lama yang mungkin sudah menyimpan origin.
+  static String? nullableFileUrl(String? path) {
+    final resolved = fileUrl(path);
+    return resolved.isEmpty ? null : resolved;
+  }
+
   // Autentikasi
   static String get loginUrl => '$baseUrl/auth/login';
   static String get registerUrl => '$baseUrl/auth/register';

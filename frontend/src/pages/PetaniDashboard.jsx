@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import { 
-  applicationsApi, farmersApi, landsApi, distributionsApi, filesApi
+import {
+  applicationsApi, farmersApi, landsApi, distributionsApi, filesApi, resolveFileUrl
 } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import KPICard from '../components/KPICard';
@@ -1022,7 +1022,7 @@ export default function PetaniDashboard() {
                       className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-16/10 group cursor-pointer shadow-xs flex items-center justify-center"
                     >
                       <img 
-                        src={farmer.foto_ktp_url} 
+                        src={resolveFileUrl(farmer.foto_ktp_url)}
                         alt="Foto KTP" 
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
@@ -1140,7 +1140,7 @@ export default function PetaniDashboard() {
                   >
                     {land.foto_lahan_url ? (
                       <img
-                        src={land.foto_lahan_url}
+                        src={resolveFileUrl(land.foto_lahan_url)}
                         alt={land.lokasi_deskripsi || 'Foto lahan'}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
@@ -2562,7 +2562,7 @@ export default function PetaniDashboard() {
             {selectedLandDetail.foto_lahan_url && (
               <div className="rounded-xl overflow-hidden aspect-16/9 bg-slate-100 border border-slate-200">
                 <img
-                  src={selectedLandDetail.foto_lahan_url}
+                  src={resolveFileUrl(selectedLandDetail.foto_lahan_url)}
                   alt={selectedLandDetail.lokasi_deskripsi}
                   className="w-full h-full object-cover"
                 />

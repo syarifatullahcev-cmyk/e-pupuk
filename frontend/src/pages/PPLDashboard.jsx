@@ -4,7 +4,7 @@ import {
   ClipboardCheck, LocateFixed, Ruler, Undo2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { filesApi, pplApi } from '../services/api';
+import { filesApi, pplApi, resolveFileUrl } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
 import PPLBoundaryMap from '../components/PPLBoundaryMap';
 import PhotoViewerModal from '../components/PhotoViewerModal';
@@ -730,7 +730,7 @@ export default function PPLDashboard() {
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
                   {fotoSurveiUrls.map((url) => (
                     <div key={url} className="relative">
-                      <img src={url} alt="Bukti survei lapangan" className="h-20 w-full rounded-lg border border-slate-200 object-cover" />
+                      <img src={resolveFileUrl(url)} alt="Bukti survei lapangan" className="h-20 w-full rounded-lg border border-slate-200 object-cover" />
                       <button
                         type="button"
                         onClick={() => setFotoSurveiUrls((urls) => urls.filter((item) => item !== url))}

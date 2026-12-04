@@ -12,6 +12,18 @@ from app.models.models import User
 
 router = APIRouter(tags=["Files"])
 
+
+def _safe_file_path(directory: Path, filename: str) -> Path:
+    """Resolve a single filename inside its upload directory only."""
+    candidate_name = Path(filename).name
+    if candidate_name != filename or not candidate_name or candidate_name in {'.', '..'}:
+        raise HTTPException(status_code=400, detail="Nama file tidak valid")
+    directory = directory.resolve()
+    candidate = (directory / candidate_name).resolve()
+    if candidate.parent != directory:
+        raise HTTPException(status_code=400, detail="Nama file tidak valid")
+    return candidate
+
 def get_fallback_image(label: str = "Dokumen") -> Response:
     img = Image.new("RGB", (600, 380), color=(241, 245, 249))
     draw = ImageDraw.Draw(img)
@@ -53,7 +65,7 @@ def get_ktp_file(
     # Optional token query param for direct <img> tags
     token: str = None
 ):
-    file_path = settings.KTP_DIR / filename
+    file_path = _safe_file_path(settings.KTP_DIR, filename)
     if not file_path.exists():
         return get_fallback_image("KTP Petani")
 
@@ -76,21 +88,21 @@ def get_ktp_file(
 
 @router.get("/files/lahan/{filename}")
 def get_lahan_file(filename: str):
-    file_path = settings.LAHAN_DIR / filename
+    file_path = _safe_file_path(settings.LAHAN_DIR, filename)
     if not file_path.exists():
         return get_fallback_image("Foto Lahan Pertanian")
     return FileResponse(path=str(file_path), filename=filename)
 
 @router.get("/files/survei/{filename}")
 def get_survei_file(filename: str):
-    file_path = settings.SURVEI_DIR / filename
+    file_path = _safe_file_path(settings.SURVEI_DIR, filename)
     if not file_path.exists():
         return get_fallback_image("Foto Survei Lapangan PPL")
     return FileResponse(path=str(file_path), filename=filename)
 
 @router.get("/files/sertifikat/{filename}")
 def get_sertifikat_file(filename: str):
-    file_path = settings.SERTIFIKAT_DIR / filename
+    file_path = _safe_file_path(settings.SERTIFIKAT_DIR, filename)
     if not file_path.exists():
         return get_fallback_image("Dokumen Sertifikat Lahan")
     ext = Path(filename).suffix.lower()
@@ -99,9 +111,7 @@ def get_sertifikat_file(filename: str):
 
 @router.get("/files/pupuk/{filename}")
 def get_pupuk_file(filename: str):
-    if Path(filename).name != filename:
-        raise HTTPException(status_code=400, detail="Nama file tidak valid")
-    file_path = settings.PUPUK_DIR / filename
+    file_path = _safe_file_path(settings.PUPUK_DIR, filename)
     if not file_path.is_file():
         return get_fallback_image("Foto Pembukaan Karung Pupuk")
     return FileResponse(path=str(file_path), filename=filename)

@@ -3835,8 +3835,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                           _ktpTextRow('Nama', farmerName.toUpperCase(),
                               isBold: true),
                           const SizedBox(height: 2),
-                          _ktpTextRow(
-                              'Domisili', 'KABUPATEN MOJOKERTO'),
+                          _ktpTextRow('Domisili', 'KABUPATEN MOJOKERTO'),
                           const SizedBox(height: 2),
                           _ktpTextRow('Jenis Kelamin', 'LAKI-LAKI'),
                           const SizedBox(height: 2),

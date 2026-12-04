@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import toast from 'react-hot-toast';
-import { adminApi, applicationsApi, farmersApi, landsApi } from '../services/api';
+import { adminApi, applicationsApi, farmersApi, landsApi, resolveFileUrl } from '../services/api';
 import KPICard from '../components/KPICard';
 import StatusBadge from '../components/StatusBadge';
 import ProgressStepper from '../components/ProgressStepper';
@@ -1973,7 +1973,7 @@ export default function AdminDashboard() {
                       </p>
                       {landPhotoUrl ? (
                         <div className="flex items-center gap-3">
-                          <img src={landPhotoUrl} alt="Preview bukti foto lahan" className="w-24 h-16 rounded-lg border border-slate-200 object-cover bg-slate-50" />
+                          <img src={resolveFileUrl(landPhotoUrl)} alt="Preview bukti foto lahan" className="w-24 h-16 rounded-lg border border-slate-200 object-cover bg-slate-50" />
                           <button
                             type="button"
                             onClick={() => openDocument('Foto Bukti Lahan', landPhotoUrl, land?.lokasi_deskripsi || selectedApp.alamat_lahan || '')}
@@ -2216,7 +2216,7 @@ export default function AdminDashboard() {
                     onClick={() => setViewerPhoto({
                       isOpen: true,
                       title: `Foto Lahan Pengajuan #${selectedApp.id}`,
-                      url: selectedApp.foto_lahan_snapshot_url || selectedApp.land?.foto_lahan_url,
+                      url: resolveFileUrl(selectedApp.foto_lahan_snapshot_url || selectedApp.land?.foto_lahan_url),
                       secondaryUrl: '',
                       secondaryTitle: '',
                       description: selectedApp.land?.lokasi_deskripsi || selectedApp.alamat_lahan || '',
@@ -2352,7 +2352,7 @@ export default function AdminDashboard() {
                     onClick={() => setViewerPhoto({
                       isOpen: true,
                       title: `KTP: ${selectedFarmerDetail.nama || 'Petani'}`,
-                      url: selectedFarmerDetail.foto_ktp_url,
+                      url: resolveFileUrl(selectedFarmerDetail.foto_ktp_url),
                       secondaryUrl: '',
                       secondaryTitle: '',
                       description: `NIK: ${selectedFarmerDetail.nik || 'Belum tersedia'}`,
@@ -2393,7 +2393,7 @@ export default function AdminDashboard() {
               </div>
               {selectedLandDetail.foto_lahan_url ? (
                 <img
-                  src={selectedLandDetail.foto_lahan_url}
+                                    src={resolveFileUrl(selectedLandDetail.foto_lahan_url)}
                   alt={`Foto lahan ${selectedLandDetail.lokasi_deskripsi || selectedLandDetail.id}`}
                   className="w-full max-h-56 rounded-xl border border-slate-200 object-cover"
                 />
@@ -2424,7 +2424,7 @@ export default function AdminDashboard() {
                       onClick={() => setViewerPhoto({
                         isOpen: true,
                         title: `Dokumen Sertifikat Lahan #${selectedLandDetail.id}`,
-                        url: selectedLandDetail.dokumen_sertifikat_url,
+                        url: resolveFileUrl(selectedLandDetail.dokumen_sertifikat_url),
                         secondaryUrl: '',
                         secondaryTitle: '',
                         description: `Lokasi: ${selectedLandDetail.lokasi_deskripsi || selectedLandDetail.alamat_lahan || '-'} • Luas: ${selectedLandDetail.luas_m2 || '-'} m²`,
@@ -2533,7 +2533,7 @@ export default function AdminDashboard() {
                     className="group relative cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-slate-100 aspect-video flex flex-col justify-end"
                   >
                     <img
-                      src={selectedSurveyDetail.foto_lahan_snapshot_url || selectedSurveyDetail.land?.foto_lahan_url}
+                      src={resolveFileUrl(selectedSurveyDetail.foto_lahan_snapshot_url || selectedSurveyDetail.land?.foto_lahan_url)}
                       alt="Foto Lahan Awal"
                       className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-200"
                     />
@@ -2582,7 +2582,7 @@ export default function AdminDashboard() {
                       className="group relative cursor-pointer overflow-hidden rounded-xl border border-emerald-200 bg-slate-100 aspect-video flex flex-col justify-end"
                     >
                       <img
-                        src={selectedSurveyDetail.survey.foto_survei_urls}
+                        src={resolveFileUrl(selectedSurveyDetail.survey.foto_survei_urls)}
                         alt="Bukti Survei PPL"
                         className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-200"
                       />

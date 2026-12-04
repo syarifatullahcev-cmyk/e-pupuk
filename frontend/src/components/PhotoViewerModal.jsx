@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, ZoomIn, Download, ExternalLink, ShieldAlert, FileText, Image as ImageIcon, AlertCircle } from 'lucide-react';
+import { resolveFileUrl } from '../services/api';
 
 export default function PhotoViewerModal({
   isOpen,
@@ -20,6 +21,7 @@ export default function PhotoViewerModal({
 
   const renderContent = (url, itemTitle, hasError, setHasError) => {
     if (!url) return null;
+    const displayUrl = resolveFileUrl(url);
 
     // 1. If it's a PDF
     if (isPdf(url)) {
@@ -35,7 +37,7 @@ export default function PhotoViewerModal({
             </p>
             <div className="flex items-center gap-3">
               <a
-                href={url}
+                href={displayUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 transition-colors shadow-lg shadow-blue-600/30"
@@ -43,7 +45,7 @@ export default function PhotoViewerModal({
                 <ExternalLink className="w-4 h-4" /> Buka Dokumen PDF
               </a>
               <a
-                href={url}
+                href={displayUrl}
                 download
                 className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-2 transition-colors border border-slate-700"
               >
@@ -60,7 +62,7 @@ export default function PhotoViewerModal({
       return (
         <div className="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-900 w-full max-h-[60vh] flex items-center justify-center">
           <img
-            src={url}
+            src={displayUrl}
             alt={itemTitle}
             onError={() => setHasError(true)}
             className="max-h-[58vh] w-auto object-contain transition-transform hover:scale-105 duration-300"
