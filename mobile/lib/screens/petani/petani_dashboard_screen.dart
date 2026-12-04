@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../models/subsidy_models.dart';
 import '../../models/user_model.dart';
 import '../../services/auth_service.dart';
@@ -13,6 +14,7 @@ import '../../services/location_service.dart';
 import '../../config/api_config.dart';
 import '../../services/subsidy_service.dart';
 import '../../services/ppl_service.dart';
+import '../../widgets/petani_qr_wizard.dart';
 import '../landing/landing_screen.dart';
 
 class PetaniDashboardScreen extends StatefulWidget {
@@ -582,6 +584,41 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
         _scanResult = null;
       }
     });
+  }
+
+  Future<bool> _ensureCameraPermission() async {
+    final status = await Permission.camera.status;
+    if (status.isGranted) return true;
+    final requested = await Permission.camera.request();
+    if (requested.isGranted) return true;
+    if (requested.isPermanentlyDenied && mounted) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Izin kamera diperlukan'),
+          content: const Text(
+            'Izin kamera diblokir dari pengaturan perangkat. Buka Pengaturan lalu aktifkan Kamera untuk E-Pupuk.',
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            ElevatedButton(
+              onPressed: () { Navigator.pop(context); openAppSettings(); },
+              child: const Text('Buka Pengaturan'),
+            ),
+          ],
+        ),
+      );
+    }
+    return false;
+  }
+
+  Future<void> _restartQrScanner() async {
+    if (!await _ensureCameraPermission()) return;
+    try {
+      await _qrScannerController.start();
+    } catch (_) {
+      if (mounted) setState(() => _scanError = 'Kamera tidak dapat digunakan. Tutup aplikasi kamera lain lalu coba lagi.');
+    }
   }
 
   void _handleQrDetected(BarcodeCapture capture) {
@@ -3630,9 +3667,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
   }
 
   Widget _buildKtpPhotoCard(String? photoUrl) {
-    final imageUrl = photoUrl == null || photoUrl.isEmpty
-        ? null
-        : Uri.parse(ApiConfig.baseUrl).resolve(photoUrl).toString();
+    final imageUrl = ApiConfig.nullableFileUrl(photoUrl);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -6238,6 +6273,72 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
             distribution.statusPenyaluran == 'MENUNGGU_PENGAMBILAN' &&
             distribution.qrCodeHash.isNotEmpty)
         .toList();
+    return PetaniQrWizard(
+      available: available,
+      selectedDistribution: _selectedDistribution,
+      scanLocation: _scanLocation,
+      pupukPhoto: _pupukPhoto,
+      scanQrToken: _scanQrToken,
+      scanError: _scanError,
+      scanResult: _scanResult,
+      step: _pembukaanStep,
+      isValidatingLocation: _isValidatingLocation,
+      isSubmitting: _isSubmittingScan,
+      distanceMeters: _distanceFromSelectedLand,
+      scannerController: _qrScannerController,
+      onDistributionChanged: (id) {
+        final matches = available.where((item) => item.id == id);
+        setState(() {
+          _selectedDistribution = matches.isEmpty ? null : matches.first;
+          _scanLocation = null;
+          _scanQrToken = null;
+          _pupukPhoto = null;
+          _scanResult = null;
+          _scanError = null;
+          _pembukaanStep = 'gps';
+        });
+      },
+      onValidateLocation: _validateScanLocation,
+      onRestartScanner: _restartQrScanner,
+      onUseSelectedQr: () {
+        if (_selectedDistribution == null) return;
+        setState(() {
+          _scanQrToken = _selectedDistribution!.qrCodeHash;
+          _scanError = null;
+        });
+        _qrScannerController.stop();
+      },
+      onQrDetected: _handleQrTokenDetected,
+      onCapturePhoto: _capturePupukPhoto,
+      onSubmit: _submitBagOpening,
+      onReset: () => setState(() {
+        _pembukaanStep = 'gps';
+        _scanLocation = null;
+        _scanQrToken = null;
+        _pupukPhoto = null;
+        _scanResult = null;
+        _scanError = null;
+      }),
+    );
+  }
+
+  void _handleQrTokenDetected(String token) {
+    if (_scanQrToken != null) return;
+    setState(() {
+      _scanQrToken = token.trim();
+      _scanError = null;
+    });
+    _qrScannerController.stop();
+  }
+
+  // Kept below for staged migration reference; the active flow is PetaniQrWizard.
+  // ignore: unused_element
+  Widget _buildPembukaanPupukTabContentLegacy() {
+    final available = _distributions
+        .where((distribution) =>
+            distribution.statusPenyaluran == 'MENUNGGU_PENGAMBILAN' &&
+            distribution.qrCodeHash.isNotEmpty)
+        .toList();
     final selectedId =
         available.any((item) => item.id == _selectedDistribution?.id)
             ? _selectedDistribution!.id
@@ -6413,11 +6514,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                                 ),
                               const SizedBox(height: 6),
                               TextButton.icon(
-                                onPressed: () {
-                                  try {
-                                    _qrScannerController.start();
-                                  } catch (_) {}
-                                },
+                                onPressed: _restartQrScanner,
                                 icon: const Icon(Icons.refresh,
                                     size: 14, color: Colors.white70),
                                 label: const Text('Coba Hidupkan Kamera Lagi',
@@ -6708,7 +6805,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                     if (scan.fotoPupukUrl != null) ...[
                       const SizedBox(height: 8),
                       Image.network(
-                        '${ApiConfig.baseUrl.replaceFirst(RegExp(r'/api/?$'), '')}${scan.fotoPupukUrl}',
+                        ApiConfig.fileUrl(scan.fotoPupukUrl),
                         height: 140,
                         width: double.infinity,
                         fit: BoxFit.cover,

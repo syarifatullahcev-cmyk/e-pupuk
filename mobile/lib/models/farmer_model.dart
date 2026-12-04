@@ -1,4 +1,5 @@
 import 'subsidy_models.dart';
+import '../config/api_config.dart';
 
 class FarmerModel {
   final int id;
@@ -91,7 +92,7 @@ class FarmerModel {
       jumlahLahan: parsedLands.length,
       totalLuasHa: calculatedHa,
       diperbarui: json['diperbarui'] ?? 'Belum tersedia',
-      fotoKtpUrl: json['foto_ktp_url'],
+      fotoKtpUrl: ApiConfig.nullableFileUrl(json['foto_ktp_url']?.toString()),
       lands: parsedLands,
     );
   }

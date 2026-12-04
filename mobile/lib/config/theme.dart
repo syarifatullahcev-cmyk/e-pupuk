@@ -32,6 +32,17 @@ class AppTheme {
   static const Color successGreen = Color(0xFF078A61);
   static const Color successBg = Color(0xFFE8F6EF);
 
+  // Layout tokens shared by Petani and PPL screens
+  static const double spacingXs = 4;
+  static const double spacingSm = 8;
+  static const double spacingMd = 16;
+  static const double spacingLg = 20;
+  static const double spacingXl = 28;
+  static const double radiusSm = 8;
+  static const double radiusMd = 12;
+  static const double radiusLg = 16;
+  static const double radiusPill = 999;
+
   // Common Card Shadow
   static List<BoxShadow> get cardShadow => [
     BoxShadow(

@@ -4,6 +4,9 @@ import '../../models/ppl_task_model.dart';
 import '../../models/user_model.dart';
 import '../../services/ppl_service.dart';
 import '../../widgets/ppl_header_bar.dart';
+import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_error_state.dart';
+import '../../widgets/app_status_badge.dart';
 import 'ppl_detail_tugas_screen.dart';
 
 class PPLBerandaScreen extends StatefulWidget {
@@ -452,16 +455,12 @@ class _PPLBerandaScreenState extends State<PPLBerandaScreen> {
                   child:
                       CircularProgressIndicator(color: AppTheme.primaryGreen)))
         else if (_loadError != null)
-          _buildLoadError(_loadError!, _loadData)
+          AppErrorState(message: _loadError!, onRetry: _loadData)
         else if (_tasks.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(
-              child: Text(
-                'Tidak ada tugas survei saat ini.',
-                style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-              ),
-            ),
+          const AppEmptyState(
+            icon: Icons.assignment_turned_in_outlined,
+            title: 'Tidak ada tugas survei saat ini',
+            message: 'Tugas baru akan muncul setelah Admin menugaskan survei.',
           )
         else
           ...List.generate(
@@ -474,35 +473,10 @@ class _PPLBerandaScreenState extends State<PPLBerandaScreen> {
     );
   }
 
-  Widget _buildLoadError(String message, Future<void> Function() onRetry) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFECACA)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(message, style: const TextStyle(color: Color(0xFFB91C1C))),
-          TextButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Coba lagi'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPriorityTaskCard({required PPLTaskModel task}) {
     // Derive display values from task data
     final bool isSurveyed = task.hasSurvey;
     final String statusLabel;
-    final Color statusColor;
-    final Color statusBg;
     final String buttonText;
     final IconData buttonIcon;
 
@@ -510,31 +484,22 @@ class _PPLBerandaScreenState extends State<PPLBerandaScreen> {
       case 'SELESAI':
       case 'DISETUJUI':
         statusLabel = 'Selesai';
-        statusColor = AppTheme.primaryGreen;
-        statusBg = AppTheme.lightGreen;
         buttonText = 'Lihat Hasil';
         buttonIcon = Icons.visibility_outlined;
         break;
       case 'DALAM_PROSES':
       case 'MENUNGGU_PERSETUJUAN_AKHIR':
         statusLabel = 'Dalam Proses';
-        statusColor = AppTheme.infoBlue;
-        statusBg = AppTheme.infoBg;
         buttonText = 'Lanjutkan';
         buttonIcon = Icons.edit_note;
         break;
       case 'DITOLAK':
         statusLabel = 'Ditolak';
-        statusColor = Colors.red;
-        statusBg = const Color(0xFFFFEBEB);
         buttonText = 'Perbaiki';
         buttonIcon = Icons.edit_outlined;
         break;
       default:
         statusLabel = isSurveyed ? 'Sudah Disurvei' : 'Belum Dimulai';
-        statusColor =
-            isSurveyed ? AppTheme.primaryGreen : AppTheme.warningOrange;
-        statusBg = isSurveyed ? AppTheme.lightGreen : AppTheme.warningBg;
         buttonText = isSurveyed ? 'Lihat Hasil' : 'Mulai Survei';
         buttonIcon =
             isSurveyed ? Icons.visibility_outlined : Icons.play_circle_outline;
@@ -592,21 +557,7 @@ class _PPLBerandaScreenState extends State<PPLBerandaScreen> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: statusBg,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  statusLabel,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
-                    color: statusColor,
-                  ),
-                ),
-              ),
+              AppStatusBadge(label: statusLabel, status: task.status),
             ],
           ),
           const SizedBox(height: 12),

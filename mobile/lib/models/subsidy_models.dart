@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:latlong2/latlong.dart';
+import '../config/api_config.dart';
 
 class LandModel {
   final int id;
@@ -87,8 +88,8 @@ class LandModel {
       longitude: json['longitude'] != null
           ? double.tryParse('${json['longitude']}')
           : null,
-      fotoLahanUrl: json['foto_lahan_url'],
-      dokumenSertifikatUrl: json['dokumen_sertifikat_url'],
+      fotoLahanUrl: ApiConfig.nullableFileUrl(json['foto_lahan_url']?.toString()),
+      dokumenSertifikatUrl: ApiConfig.nullableFileUrl(json['dokumen_sertifikat_url']?.toString()),
       polygonCoords: json['polygon_coords'],
       luasVerifikasiM2: json['luas_verifikasi_m2'] != null
           ? double.tryParse('${json['luas_verifikasi_m2']}')
@@ -398,7 +399,7 @@ class ScanHistoryModel {
       longitude: (json['longitude'] is num)
           ? (json['longitude'] as num).toDouble()
           : double.tryParse('${json['longitude']}'),
-      fotoPupukUrl: json['foto_pupuk_url'],
+      fotoPupukUrl: ApiConfig.nullableFileUrl(json['foto_pupuk_url']?.toString()),
       statusPembukaan: json['status_pembukaan'] ?? 'Pembukaan Berhasil',
       statusValidasi: json['status_validasi'] ?? 'VALID',
     );

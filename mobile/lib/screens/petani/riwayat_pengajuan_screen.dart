@@ -3,6 +3,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../models/subsidy_models.dart';
 import '../../models/user_model.dart';
 import '../../services/subsidy_service.dart';
+import '../../widgets/app_card.dart';
+import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_status_badge.dart';
 
 class RiwayatPengajuanScreen extends StatefulWidget {
   final UserModel user;
@@ -222,51 +225,10 @@ class _RiwayatPengajuanScreenState extends State<RiwayatPengajuanScreen> {
 
   // Badge Status Desain Bersih & Elegan
   Widget _buildStatusBadge(String status) {
-    Color bg;
-    Color text;
-    String label;
-
-    switch (status) {
-      case 'DISETUJUI':
-      case 'DIJADWALKAN_DISTRIBUSI':
-        bg = const Color(0xFFDCFCE7);
-        text = const Color(0xFF15803D);
-        label = 'Disetujui';
-        break;
-      case 'TERSALURKAN':
-      case 'SELESAI':
-        bg = const Color(0xFFE0E7FF);
-        text = const Color(0xFF4338CA);
-        label = 'Tersalurkan';
-        break;
-      case 'SURVEI_LAPANGAN':
-      case 'DITUGASKAN_KE_PPL':
-        bg = const Color(0xFFDBEAFE);
-        text = const Color(0xFF1D4ED8);
-        label = 'Survei PPL';
-        break;
-      case 'DITOLAK':
-        bg = const Color(0xFFFEE2E2);
-        text = const Color(0xFFB91C1C);
-        label = 'Ditolak';
-        break;
-      default:
-        bg = const Color(0xFFFEF3C7);
-        text = const Color(0xFFB45309);
-        label = 'Menunggu';
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(color: text, fontWeight: FontWeight.bold, fontSize: 11),
-      ),
-    );
+    final label = status.replaceAll('_', ' ').toLowerCase().split(' ').map((word) {
+      return word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}';
+    }).join(' ');
+    return AppStatusBadge(label: label, status: status);
   }
 
   @override
@@ -288,18 +250,10 @@ class _RiwayatPengajuanScreenState extends State<RiwayatPengajuanScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: primaryGreen))
           : _applications.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.inbox_outlined, size: 64, color: Colors.grey.shade400),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'Belum ada riwayat pengajuan pupuk.',
-                        style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
-                      ),
-                    ],
-                  ),
+              ? const AppEmptyState(
+                  icon: Icons.inbox_outlined,
+                  title: 'Belum ada riwayat pengajuan',
+                  message: 'Pengajuan pupuk yang Anda kirim akan tampil di halaman ini.',
                 )
               : RefreshIndicator(
                   color: primaryGreen,
@@ -315,12 +269,9 @@ class _RiwayatPengajuanScreenState extends State<RiwayatPengajuanScreen> {
                           app.status == 'TERSALURKAN' ||
                           dist != null;
 
-                      return Card(
-                        elevation: 1.5,
+                      return AppCard(
                         margin: const EdgeInsets.only(bottom: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
+                        padding: const EdgeInsets.all(16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -399,7 +350,6 @@ class _RiwayatPengajuanScreenState extends State<RiwayatPengajuanScreen> {
                               ],
                             ],
                           ),
-                        ),
                       );
                     },
                   ),

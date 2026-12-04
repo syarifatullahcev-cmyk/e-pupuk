@@ -41,6 +41,32 @@ class EPupukApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: AppTheme.background,
         fontFamily: 'sans-serif',
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppTheme.cardBg,
+          foregroundColor: AppTheme.textPrimary,
+          elevation: 0,
+          centerTitle: false,
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: true,
+          fillColor: AppTheme.cardBg,
+          contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(AppTheme.radiusMd)), borderSide: BorderSide(color: AppTheme.border)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(AppTheme.radiusMd)), borderSide: BorderSide(color: AppTheme.border)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(AppTheme.radiusMd)), borderSide: BorderSide(color: AppTheme.primaryGreen, width: 1.5)),
+          errorBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(AppTheme.radiusMd)), borderSide: BorderSide(color: AppTheme.dangerRed)),
+        ),
+        elevatedButtonTheme: const ElevatedButtonThemeData(
+          style: ButtonStyle(
+            shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppTheme.radiusMd)))),
+          ),
+        ),
+        cardTheme: const CardThemeData(
+          color: AppTheme.cardBg,
+          elevation: 0,
+          margin: EdgeInsets.zero,
+        ),
       ),
       home: _getHome(),
       routes: {

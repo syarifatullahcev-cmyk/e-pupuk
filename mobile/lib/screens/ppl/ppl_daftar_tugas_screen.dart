@@ -4,6 +4,9 @@ import '../../models/ppl_task_model.dart';
 import '../../models/user_model.dart';
 import '../../services/ppl_service.dart';
 import '../../widgets/ppl_header_bar.dart';
+import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_error_state.dart';
+import '../../widgets/app_status_badge.dart';
 import 'ppl_detail_tugas_screen.dart';
 import 'ppl_peta_lahan_screen.dart';
 
@@ -121,9 +124,14 @@ class _PPLDaftarTugasScreenState extends State<PPLDaftarTugasScreen> {
                   ),
                 )
               else if (_loadError != null)
-                _buildLoadError()
+                AppErrorState(message: _loadError!, onRetry: _loadTasks)
               else if (_filteredTasks.isEmpty)
-                _buildEmptyState()
+                AppEmptyState(
+                  icon: Icons.assignment_turned_in_outlined,
+                  title: _tasks.isEmpty ? 'Belum ada tugas survei' : 'Tidak ada tugas yang sesuai',
+                  message: _tasks.isEmpty ? 'Tugas baru akan muncul setelah penugasan dari Admin.' : 'Coba ubah kata kunci atau filter status.',
+                  onAction: _tasks.isEmpty ? _loadTasks : null,
+                )
               else
                 ListView.separated(
                   shrinkWrap: true,
@@ -138,31 +146,6 @@ class _PPLDaftarTugasScreenState extends State<PPLDaftarTugasScreen> {
               const SizedBox(height: 30),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLoadError() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            const Icon(Icons.cloud_off_outlined,
-                color: Color(0xFFB91C1C), size: 36),
-            const SizedBox(height: 8),
-            Text(
-              'Gagal memuat tugas: $_loadError',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFB91C1C)),
-            ),
-            TextButton.icon(
-              onPressed: _loadTasks,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Coba lagi'),
-            ),
-          ],
         ),
       ),
     );
@@ -267,17 +250,6 @@ class _PPLDaftarTugasScreenState extends State<PPLDaftarTugasScreen> {
   }
 
   Widget _buildTaskCard(PPLTaskModel task) {
-    Color statusBg = AppTheme.lightGreen;
-    Color statusTextColor = AppTheme.primaryGreen;
-
-    if (task.statusLabel == 'Menunggu Survei') {
-      statusBg = const Color(0xFFEFF6FF);
-      statusTextColor = const Color(0xFF2563EB);
-    } else if (task.statusLabel == 'Perlu Tindak Lanjut') {
-      statusBg = const Color(0xFFFEF3C7);
-      statusTextColor = const Color(0xFFD97706);
-    }
-
     final double luasHa = task.luasLahanM2 / 10000.0;
 
     return Container(
@@ -310,22 +282,7 @@ class _PPLDaftarTugasScreenState extends State<PPLDaftarTugasScreen> {
                   ),
                 ),
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: statusBg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  task.statusLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: statusTextColor,
-                  ),
-                ),
-              ),
+              AppStatusBadge(label: task.statusLabel, status: task.status),
             ],
           ),
           const SizedBox(height: 12),
@@ -505,35 +462,4 @@ class _PPLDaftarTugasScreenState extends State<PPLDaftarTugasScreen> {
     );
   }
 
-  Widget _buildEmptyState() {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: const Column(
-        children: [
-          Icon(Icons.assignment_turned_in_outlined,
-              size: 54, color: AppTheme.textMuted),
-          SizedBox(height: 12),
-          Text(
-            'Tidak ada tugas survei ditemukan',
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary),
-          ),
-          SizedBox(height: 4),
-          Text(
-            'Coba sesuaikan kata kunci atau filter status Anda.',
-            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
 }

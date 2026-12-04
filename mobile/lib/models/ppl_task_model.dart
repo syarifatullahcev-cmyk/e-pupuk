@@ -127,7 +127,7 @@ class PPLTaskModel {
     String displayJadwal = json['assigned_at']?.toString() ??
         json['tanggal_pengajuan']?.toString() ??
         'Jadwal belum tersedia';
-    if (rawStatus == 'SURVEI_LAPANGAN') {
+    if (rawStatus == 'SURVEI_LAPANGAN' || rawStatus == 'DALAM_PROSES') {
       displayStatus = 'Dalam Proses';
       displayJadwal = json['updated_at']?.toString() ?? displayJadwal;
     } else if (rawStatus == 'MENUNGGU_PERSETUJUAN_AKHIR' ||
