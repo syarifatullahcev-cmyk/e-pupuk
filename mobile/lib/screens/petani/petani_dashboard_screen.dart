@@ -19,8 +19,13 @@ import '../landing/landing_screen.dart';
 
 class PetaniDashboardScreen extends StatefulWidget {
   final UserModel user;
+  final bool loadData;
 
-  const PetaniDashboardScreen({super.key, required this.user});
+  const PetaniDashboardScreen({
+    super.key,
+    required this.user,
+    this.loadData = true,
+  });
 
   @override
   State<PetaniDashboardScreen> createState() => _PetaniDashboardScreenState();
@@ -78,7 +83,11 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _loadAllData();
+    if (widget.loadData) {
+      _loadAllData();
+    } else {
+      _isLoading = false;
+    }
   }
 
   @override
@@ -600,9 +609,14 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
             'Izin kamera diblokir dari pengaturan perangkat. Buka Pengaturan lalu aktifkan Kamera untuk E-Pupuk.',
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Batal')),
             ElevatedButton(
-              onPressed: () { Navigator.pop(context); openAppSettings(); },
+              onPressed: () {
+                Navigator.pop(context);
+                openAppSettings();
+              },
               child: const Text('Buka Pengaturan'),
             ),
           ],
@@ -617,7 +631,10 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
     try {
       await _qrScannerController.start();
     } catch (_) {
-      if (mounted) setState(() => _scanError = 'Kamera tidak dapat digunakan. Tutup aplikasi kamera lain lalu coba lagi.');
+      if (mounted) {
+        setState(() => _scanError =
+            'Kamera tidak dapat digunakan. Tutup aplikasi kamera lain lalu coba lagi.');
+      }
     }
   }
 
@@ -741,31 +758,36 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
       titleSpacing: 16,
       title: Row(
         children: [
-          // Logo Resmi E-Pupuk Sprout
           const AppLogo(size: 36, borderRadius: 10),
           const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'E-PUPUK • KAB. MOJOKERTO',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: Color(0xFF065F46),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  'E-PUPUK • KAB. MOJOKERTO',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                    color: Color(0xFF065F46),
+                  ),
                 ),
-              ),
-              Text(
-                _currentHeaderTitle,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: textDark,
+                Text(
+                  _currentHeaderTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: textDark,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -1030,142 +1052,6 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
   }
 
   // =========================================================================
-  // 2. PILL NAVIGATION PERSIS SEPERTI DI GAMBAR & WEB
-  // =========================================================================
-  Widget _buildPillNavigation() {
-    final navItems = [
-      {'id': 0, 'label': 'Dashboard', 'icon': Icons.grid_view_rounded},
-      {'id': 1, 'label': 'Profil Saya', 'icon': Icons.person_outline_rounded},
-      {'id': 2, 'label': 'Data Lahan', 'icon': Icons.location_on_outlined},
-      {
-        'id': 3,
-        'label': 'Pengajuan Subsidi',
-        'icon': Icons.description_outlined
-      },
-      {'id': 4, 'label': 'Status Pengajuan', 'icon': Icons.access_time_rounded},
-      {
-        'id': 5,
-        'label': 'Kuota Pupuk',
-        'icon': Icons.pie_chart_outline_rounded
-      },
-      {
-        'id': 6,
-        'label': 'Pembukaan Pupuk',
-        'icon': Icons.crop_free_rounded,
-        'special': true
-      },
-      {'id': 7, 'label': 'Riwayat Pembukaan', 'icon': Icons.history_rounded},
-    ];
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderGray),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: Row(
-          children: navItems.map((item) {
-            final int id = item['id'] as int;
-            final bool isActive = _activeNav == id;
-            final bool isSpecial = item['special'] == true;
-
-            Color bgColor;
-            Color textColor;
-            Color iconColor;
-            Border? border;
-
-            if (isActive) {
-              bgColor = const Color(0xFF009B69);
-              textColor = Colors.white;
-              iconColor = Colors.white;
-              border = null;
-            } else if (isSpecial) {
-              bgColor = const Color(0xFFECFDF5);
-              textColor = const Color(0xFF065F46);
-              iconColor = const Color(0xFF047857);
-              border = Border.all(color: const Color(0xFF34D399), width: 1.2);
-            } else {
-              bgColor = Colors.transparent;
-              textColor = const Color(0xFF475569);
-              iconColor = const Color(0xFF94A3B8);
-              border = null;
-            }
-
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2.5),
-              child: InkWell(
-                onTap: () => setState(() => _activeNav = id),
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8.5),
-                  decoration: BoxDecoration(
-                    color: bgColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: border,
-                    boxShadow: isActive
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x20009B69),
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        item['icon'] as IconData,
-                        size: 15,
-                        color: iconColor,
-                      ),
-                      const SizedBox(width: 7),
-                      Text(
-                        item['label'] as String,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isActive || isSpecial
-                              ? FontWeight.bold
-                              : FontWeight.w600,
-                          color: textColor,
-                        ),
-                      ),
-                      if (isSpecial && !isActive) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF10B981),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-
-  // =========================================================================
   // 3. 4 KPI CARDS (2x2 GRID) PERSIS SEPERTI DI GAMBAR
   // =========================================================================
   Widget _buildKpiGrid() {
@@ -1181,7 +1067,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
       mainAxisSpacing: 10,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 1.25,
+      childAspectRatio: 1.15,
       children: [
         // 1. Sisa Kuota Urea
         _buildExactKpiCard(
@@ -1305,18 +1191,23 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                valueNumber,
-                style: const TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w900,
-                  color: textDark,
-                  letterSpacing: -0.5,
+              Flexible(
+                child: Text(
+                  valueNumber,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                    color: textDark,
+                    letterSpacing: -0.5,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
               Text(
                 unit,
+                maxLines: 1,
                 style: const TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
@@ -1357,193 +1248,6 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                 ),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // =========================================================================
-  // 4. KARTU PROFIL PETANI PERSIS SEPERTI DI GAMBAR
-  // =========================================================================
-  Widget _buildProfilPetaniCard() {
-    final farmerName = _farmer?.nama ?? widget.user.nama;
-    final farmerNik = _farmer?.nik ?? 'Belum tersedia';
-    final farmerPoktan = _farmer?.kelompokTani ?? 'Belum tersedia';
-    final farmerKontak = _farmer?.kontak ?? 'Belum tersedia';
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderGray),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header: PROFIL PETANI
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFDCFCE7),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.person_outline_rounded,
-                            color: primaryGreen, size: 16),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Flexible(
-                      child: Text(
-                        'PROFIL PETANI',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 12.5,
-                          letterSpacing: 0.4,
-                          color: textDark,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(16),
-                  border:
-                      Border.all(color: const Color(0xFFCBD5E1), width: 0.8),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.person_outline,
-                        size: 11, color: Color(0xFF475569)),
-                    SizedBox(width: 3.5),
-                    Text(
-                      'Akun Petani',
-                      style: TextStyle(
-                        color: Color(0xFF475569),
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Nama Lengkap
-          const Text('Nama Lengkap',
-              style: TextStyle(color: Color(0xFF64748B), fontSize: 10.5)),
-          const SizedBox(height: 2),
-          Text(farmerName,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 14, color: textDark)),
-          const SizedBox(height: 12),
-
-          // 2-Column: NIK & Poktan
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('NIK',
-                        style: TextStyle(
-                            color: Color(0xFF64748B), fontSize: 10.5)),
-                    const SizedBox(height: 2),
-                    Text(
-                      farmerNik,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                        color: textDark,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Kelompok Tani (Poktan)',
-                        style: TextStyle(
-                            color: Color(0xFF64748B), fontSize: 10.5)),
-                    const SizedBox(height: 2),
-                    Text(
-                      farmerPoktan,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                          color: textDark),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          // Nomor HP / WhatsApp
-          const Text('Nomor HP / WhatsApp',
-              style: TextStyle(color: Color(0xFF64748B), fontSize: 10.5)),
-          const SizedBox(height: 2),
-          Text(
-            farmerKontak,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-              color: textDark,
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Button: Lihat Profil Selengkapnya >
-          SizedBox(
-            width: double.infinity,
-            height: 38,
-            child: OutlinedButton(
-              onPressed: () => setState(() => _activeNav = 1),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFFCBD5E1)),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Lihat Profil Selengkapnya',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF334155),
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(width: 4),
-                  Icon(Icons.chevron_right_rounded,
-                      size: 16, color: Color(0xFF64748B)),
-                ],
-              ),
-            ),
           ),
         ],
       ),
@@ -1643,28 +1347,38 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'UREA BERSUBSIDI',
-                      style: TextStyle(
+                    const Expanded(
+                      child: Text(
+                        'UREA BERSUBSIDI',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 12,
-                          color: textDark),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2.5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDCFCE7),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                            color: const Color(0xFF86EFAC), width: 0.8),
+                          color: textDark,
+                        ),
                       ),
-                      child: Text(
-                        'Sisa ${_sisaKuotaUrea.toInt()} kg',
-                        style: const TextStyle(
-                          color: Color(0xFF166534),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2.5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDCFCE7),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: const Color(0xFF86EFAC), width: 0.8),
+                        ),
+                        child: Text(
+                          'Sisa ${_sisaKuotaUrea.toInt()} kg',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF166534),
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -1734,28 +1448,38 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'NPK PHONSKA',
-                      style: TextStyle(
+                    const Expanded(
+                      child: Text(
+                        'NPK PHONSKA',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 12,
-                          color: textDark),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 2.5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                            color: const Color(0xFFBAE6FD), width: 0.8),
+                          color: textDark,
+                        ),
                       ),
-                      child: Text(
-                        'Sisa ${_sisaKuotaNpk.toInt()} kg',
-                        style: const TextStyle(
-                          color: Color(0xFF0369A1),
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2.5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE0F2FE),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: const Color(0xFFBAE6FD), width: 0.8),
+                        ),
+                        child: Text(
+                          'Sisa ${_sisaKuotaNpk.toInt()} kg',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF0369A1),
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -3347,127 +3071,130 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
   // BOTTOM NAVIGATION BAR DENGAN TOMBOL SCAN QR DI TENGAH PERSIS GAMBAR
   // =========================================================================
   Widget _buildCustomBottomBar() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFF1F5F9), width: 1)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 10,
-            offset: Offset(0, -3),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-      child: Row(
-        children: [
-          // 1. Beranda
-          Expanded(
-            child: _bottomNavItem(
-              index: 0,
-              label: 'Beranda',
-              icon: Icons.home_rounded,
-              isSelected: _bottomNavIndex == 0,
-              onTap: () {
-                setState(() {
-                  _bottomNavIndex = 0;
-                  _activeNav = 0;
-                });
-              },
+    return SafeArea(
+      top: false,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Color(0xFFF1F5F9), width: 1)),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x0A000000),
+              blurRadius: 10,
+              offset: Offset(0, -3),
             ),
-          ),
-          // 2. Lahan
-          Expanded(
-            child: _bottomNavItem(
-              index: 1,
-              label: 'Lahan',
-              icon: Icons.location_on_outlined,
-              isSelected: _bottomNavIndex == 1,
-              onTap: () {
-                setState(() {
-                  _bottomNavIndex = 1;
-                  _activeNav = 2; // Data Lahan
-                });
-              },
-            ),
-          ),
-          // 3. Scan QR (TOMBOL TENGAH BESAR ELEVATED HIJAU)
-          Expanded(
-            child: InkWell(
-              onTap: () {
-                setState(() {
-                  _bottomNavIndex = 2;
-                  _activeNav = 6; // Pembukaan Pupuk / Scan QR
-                });
-              },
-              borderRadius: BorderRadius.circular(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: primaryGreen,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryGreen.withValues(alpha: 0.35),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.qr_code_scanner_rounded,
-                          color: Colors.white, size: 24),
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  const Text(
-                    'Scan QR',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: primaryGreen,
-                    ),
-                  ),
-                ],
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        child: Row(
+          children: [
+            // 1. Beranda
+            Expanded(
+              child: _bottomNavItem(
+                index: 0,
+                label: 'Beranda',
+                icon: Icons.home_rounded,
+                isSelected: _bottomNavIndex == 0,
+                onTap: () {
+                  setState(() {
+                    _bottomNavIndex = 0;
+                    _activeNav = 0;
+                  });
+                },
               ),
             ),
-          ),
-          // 4. Status
-          Expanded(
-            child: _bottomNavItem(
-              index: 3,
-              label: 'Status',
-              icon: Icons.assignment_outlined,
-              isSelected: _bottomNavIndex == 3,
-              onTap: () {
-                setState(() {
-                  _bottomNavIndex = 3;
-                  _activeNav = 4; // Status Pengajuan
-                });
-              },
+            // 2. Lahan
+            Expanded(
+              child: _bottomNavItem(
+                index: 1,
+                label: 'Lahan',
+                icon: Icons.location_on_outlined,
+                isSelected: _bottomNavIndex == 1,
+                onTap: () {
+                  setState(() {
+                    _bottomNavIndex = 1;
+                    _activeNav = 2; // Data Lahan
+                  });
+                },
+              ),
             ),
-          ),
-          // 5. Akun
-          Expanded(
-            child: _bottomNavItem(
-              index: 4,
-              label: 'Akun',
-              icon: Icons.person_outline_rounded,
-              isSelected: _bottomNavIndex == 4,
-              onTap: () {
-                setState(() {
-                  _bottomNavIndex = 4;
-                  _activeNav = 1; // Profil Saya
-                });
-              },
+            // 3. Scan QR (TOMBOL TENGAH BESAR ELEVATED HIJAU)
+            Expanded(
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    _bottomNavIndex = 2;
+                    _activeNav = 6; // Pembukaan Pupuk / Scan QR
+                  });
+                },
+                borderRadius: BorderRadius.circular(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: primaryGreen,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: primaryGreen.withValues(alpha: 0.35),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Icon(Icons.qr_code_scanner_rounded,
+                            color: Colors.white, size: 24),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'Scan QR',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: primaryGreen,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+            // 4. Status
+            Expanded(
+              child: _bottomNavItem(
+                index: 3,
+                label: 'Status',
+                icon: Icons.assignment_outlined,
+                isSelected: _bottomNavIndex == 3,
+                onTap: () {
+                  setState(() {
+                    _bottomNavIndex = 3;
+                    _activeNav = 4; // Status Pengajuan
+                  });
+                },
+              ),
+            ),
+            // 5. Akun
+            Expanded(
+              child: _bottomNavItem(
+                index: 4,
+                label: 'Akun',
+                icon: Icons.person_outline_rounded,
+                isSelected: _bottomNavIndex == 4,
+                onTap: () {
+                  setState(() {
+                    _bottomNavIndex = 4;
+                    _activeNav = 1; // Profil Saya
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -6824,6 +6551,293 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
   }
 
   // =========================================================================
+  // COMPACT NAVIGATION & QUICK ACTION HELPERS
+  // =========================================================================
+  Widget _buildQuickActionsRow() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildQuickActionTile(
+            icon: Icons.add_circle_outline_rounded,
+            label: 'Ajukan\nSubsidi',
+            color: primaryGreen,
+            bgColor: const Color(0xFFECFDF5),
+            onTap: () => setState(() {
+              _activeNav = 3;
+              _bottomNavIndex = 3;
+            }),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _buildQuickActionTile(
+            icon: Icons.qr_code_scanner_rounded,
+            label: 'Scan QR\nPupuk',
+            color: const Color(0xFF0284C7),
+            bgColor: const Color(0xFFE0F2FE),
+            onTap: () => setState(() {
+              _activeNav = 6;
+              _bottomNavIndex = 2;
+            }),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: _buildQuickActionTile(
+            icon: Icons.pie_chart_outline_rounded,
+            label: 'Detail\nKuota',
+            color: const Color(0xFFD97706),
+            bgColor: const Color(0xFFFEF3C7),
+            onTap: () => setState(() {
+              _activeNav = 5;
+              _bottomNavIndex = 0;
+            }),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActionTile({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required Color bgColor,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: borderGray),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x06000000),
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 20, color: color),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11,
+                height: 1.15,
+                fontWeight: FontWeight.w600,
+                color: textDark,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSubViewHeader({
+    required String title,
+    required String backLabel,
+    required VoidCallback onBack,
+  }) {
+    return Row(
+      children: [
+        InkWell(
+          onTap: onBack,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: borderGray),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.arrow_back_ios_new_rounded,
+                    size: 13, color: textDark),
+                const SizedBox(width: 5),
+                Text(
+                  backLabel,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: textDark,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: textDark,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatusActionBanner() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFECFDF5),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFA7F3D0)),
+      ),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Butuh pupuk subsidi baru?',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: darkEmerald,
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Ajukan permohonan sesuai luas lahan terdaftar.',
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF047857)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          ElevatedButton.icon(
+            onPressed: () => setState(() {
+              _activeNav = 3;
+              _bottomNavIndex = 3;
+            }),
+            icon: const Icon(Icons.add_rounded, size: 16),
+            label: const Text('Ajukan', style: TextStyle(fontSize: 12)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryGreen,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQrSegmentedToggle() {
+    final isScan = _activeNav == 6;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderGray),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: () => setState(() => _activeNav = 6),
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                decoration: BoxDecoration(
+                  color: isScan ? primaryGreen : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.qr_code_scanner_rounded,
+                      size: 16,
+                      color: isScan ? Colors.white : const Color(0xFF64748B),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Scan QR Pupuk',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: isScan ? Colors.white : const Color(0xFF475569),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: InkWell(
+              onTap: () => setState(() => _activeNav = 7),
+              borderRadius: BorderRadius.circular(9),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                decoration: BoxDecoration(
+                  color: !isScan ? primaryGreen : Colors.transparent,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.history_rounded,
+                      size: 16,
+                      color: !isScan ? Colors.white : const Color(0xFF64748B),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Riwayat Scan',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: !isScan ? Colors.white : const Color(0xFF475569),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================================
   // MAIN SCAFFOLD & BODY
   // =========================================================================
   @override
@@ -6843,16 +6857,11 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Horizontal Pill Tabs
-                    _buildPillNavigation(),
-                    const SizedBox(height: 16),
-
-                    // 3. Tab Contents persis Screenshot UI
+                    // 1. Beranda (Dashboard)
                     if (_activeNav == 0) ...[
-                      // Dashboard Home persis Screenshot UI Dashboard
-                      _buildKpiGrid(),
+                      _buildQuickActionsRow(),
                       const SizedBox(height: 14),
-                      _buildProfilPetaniCard(),
+                      _buildKpiGrid(),
                       const SizedBox(height: 14),
                       _buildDashboardRingkasanKuotaCard(),
                       const SizedBox(height: 16),
@@ -6862,15 +6871,38 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                     ] else if (_activeNav == 2) ...[
                       _buildLandsTabContent(),
                     ] else if (_activeNav == 3) ...[
+                      _buildSubViewHeader(
+                        title: 'Pengajuan Subsidi',
+                        backLabel: 'Kembali ke Status',
+                        onBack: () => setState(() {
+                          _activeNav = 4;
+                          _bottomNavIndex = 3;
+                        }),
+                      ),
+                      const SizedBox(height: 12),
                       _buildApplicationTabContent(),
                     ] else if (_activeNav == 4) ...[
+                      _buildStatusActionBanner(),
+                      const SizedBox(height: 14),
                       _buildStatusPengajuanTerkiniSection(),
                     ] else if (_activeNav == 5) ...[
+                      _buildSubViewHeader(
+                        title: 'Detail Kuota Pupuk',
+                        backLabel: 'Kembali ke Beranda',
+                        onBack: () => setState(() {
+                          _activeNav = 0;
+                          _bottomNavIndex = 0;
+                        }),
+                      ),
+                      const SizedBox(height: 12),
                       _buildRingkasanKuotaCard(),
-                    ] else if (_activeNav == 6) ...[
-                      _buildPembukaanPupukTabContent(),
-                    ] else if (_activeNav == 7) ...[
-                      _buildRiwayatPembukaanTabContent(),
+                    ] else if (_activeNav == 6 || _activeNav == 7) ...[
+                      _buildQrSegmentedToggle(),
+                      const SizedBox(height: 14),
+                      if (_activeNav == 6)
+                        _buildPembukaanPupukTabContent()
+                      else
+                        _buildRiwayatPembukaanTabContent(),
                     ] else ...[
                       _buildKpiGrid(),
                       const SizedBox(height: 14),
