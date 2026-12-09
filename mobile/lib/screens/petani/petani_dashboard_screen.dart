@@ -69,6 +69,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
   String _pembukaanStep = 'gps';
   final MobileScannerController _qrScannerController = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
+    autoStart: false,
   );
   final ImagePicker _imagePicker = ImagePicker();
   DistributionModel? _selectedDistribution;
@@ -756,16 +757,28 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
     });
     final location = await LocationService.getCurrentLocation();
     if (!mounted) return;
+    if (!location.isSuccess) {
+      setState(() {
+        _scanLocation = location;
+        _isValidatingLocation = false;
+        _scanError = location.message;
+      });
+      return;
+    }
+
     setState(() {
       _scanLocation = location;
       _isValidatingLocation = false;
-      if (!location.isSuccess) {
-        _scanError = location.message;
-      } else {
-        _pembukaanStep = 'scan';
-        _scanQrToken = null;
-        _pupukPhoto = null;
-        _scanResult = null;
+      _pembukaanStep = 'scan';
+      _scanQrToken = null;
+      _pupukPhoto = null;
+      _scanResult = null;
+    });
+
+    // Pastikan izin kamera diberikan dan kamera langsung aktif otomatis saat masuk langkah scan QR.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pembukaanStep == 'scan' && _scanQrToken == null) {
+        _restartQrScanner();
       }
     });
   }
@@ -6186,8 +6199,10 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
       scannerController: _qrScannerController,
       onDistributionChanged: (id) {
         final matches = available.where((item) => item.id == id);
+        final nextDist = matches.isEmpty ? null : matches.first;
+        _qrScannerController.stop();
         setState(() {
-          _selectedDistribution = matches.isEmpty ? null : matches.first;
+          _selectedDistribution = nextDist;
           _scanLocation = null;
           _scanQrToken = null;
           _pupukPhoto = null;
@@ -6195,6 +6210,9 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
           _scanError = null;
           _pembukaanStep = 'gps';
         });
+        if (nextDist != null) {
+          _validateScanLocation();
+        }
       },
       onValidateLocation: _validateScanLocation,
       onRestartScanner: _restartQrScanner,
