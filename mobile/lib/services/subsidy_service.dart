@@ -466,13 +466,25 @@ class SubsidyService {
     }
 
     try {
+      final lower = imagePath.toLowerCase();
+      final subtype = lower.endsWith('.png')
+          ? 'png'
+          : lower.endsWith('.webp')
+              ? 'webp'
+              : 'jpeg';
       final request = http.MultipartRequest(
         'POST',
         Uri.parse('${ApiConfig.baseUrl}/files/upload'),
       )
         ..headers['Authorization'] = 'Bearer $token'
         ..fields['category'] = 'pupuk'
-        ..files.add(await http.MultipartFile.fromPath('file', imagePath));
+        ..files.add(
+          await http.MultipartFile.fromPath(
+            'file',
+            imagePath,
+            contentType: MediaType('image', subtype),
+          ),
+        );
       final streamedResponse = await request.send();
       final response = await http.Response.fromStream(streamedResponse);
       final responseData = jsonDecode(response.body);
