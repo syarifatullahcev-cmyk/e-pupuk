@@ -4833,31 +4833,42 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.satellite_alt_rounded,
-                                color: Color(0xFF4ADE80), size: 18),
-                            SizedBox(width: 6),
-                            Text(
-                              'Peta Bidang Sawah (Hasil Ukur PPL)',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14),
-                            ),
-                          ],
-                        ),
-                        Text(
-                          '${land.lokasiDeskripsi} • ${points.length} Titik Sudut',
-                          style: const TextStyle(
-                              color: Color(0xFF94A3B8), fontSize: 11),
-                        ),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.satellite_alt_rounded,
+                                  color: Color(0xFF4ADE80), size: 18),
+                              SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Peta Bidang Sawah (Hasil Ukur PPL)',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${land.lokasiDeskripsi} • ${points.length} Titik Sudut',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Color(0xFF94A3B8), fontSize: 11),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 4),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
                           tooltip: 'Ganti Layer Peta',
