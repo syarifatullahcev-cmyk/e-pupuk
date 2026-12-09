@@ -425,7 +425,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
-                20,
+                12,
                 20,
                 MediaQuery.of(context).viewInsets.bottom + 20,
               ),
@@ -433,86 +433,261 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Perbarui Dokumen Lahan',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCBD5E1),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Foto lahan: ${replacementLandPhoto?.name ?? land.fotoLahanUrl?.split('/').last ?? 'Belum ada'}',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: isSaving
-                        ? null
-                        : () async {
-                            final image =
-                                await _pickImageWithSourceChoice(sheetContext);
-                            if (image != null && sheetContext.mounted) {
-                              setSheetState(() => replacementLandPhoto = image);
-                            }
-                          },
-                    icon: const Icon(Icons.image_outlined),
-                    label: const Text('Pilih / Ganti Foto Lahan'),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Sertifikat: ${removeCertificate ? 'Akan dihapus' : replacementCertificate?.name ?? land.dokumenSertifikatUrl?.split('/').last ?? 'Belum ada'}',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  const SizedBox(height: 4),
                   Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.folder_copy_outlined,
+                          color: primaryGreen,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Perbarui Dokumen Lahan',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 16,
+                                color: textDark,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'Unggah foto lahan atau sertifikat kepemilikan terbaru',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Foto Lahan',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                                color: textDark,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                replacementLandPhoto?.name ??
+                                    (land.fotoLahanUrl != null
+                                        ? 'Sudah terunggah'
+                                        : 'Belum ada'),
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: (replacementLandPhoto != null ||
+                                          land.fotoLahanUrl != null)
+                                      ? primaryGreen
+                                      : const Color(0xFF94A3B8),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
                           onPressed: isSaving
                               ? null
                               : () async {
-                                  final image =
-                                      await _pickImageWithSourceChoice(
-                                          sheetContext);
+                                  final image = await _pickImageWithSourceChoice(
+                                      sheetContext);
                                   if (image != null && sheetContext.mounted) {
-                                    setSheetState(() {
-                                      replacementCertificate = image;
-                                      removeCertificate = false;
-                                    });
+                                    setSheetState(
+                                        () => replacementLandPhoto = image);
                                   }
                                 },
-                          icon:
-                              const Icon(Icons.description_outlined, size: 18),
-                          label: const Text('Pilih / Ganti Sertifikat'),
+                          icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                          label: const Text('Pilih / Ganti Foto Lahan'),
                           style: OutlinedButton.styleFrom(
-                            alignment: Alignment.centerLeft,
+                            foregroundColor: primaryGreen,
+                            backgroundColor: Colors.white,
+                            side: const BorderSide(color: Color(0xFFA7F3D0)),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
-                      ),
-                      if (land.dokumenSertifikatUrl != null &&
-                          !removeCertificate) ...[
-                        const SizedBox(width: 8),
-                        IconButton(
-                          onPressed: isSaving
-                              ? null
-                              : () => setSheetState(() {
-                                    replacementCertificate = null;
-                                    removeCertificate = true;
-                                  }),
-                          icon: const Icon(Icons.delete_outline,
-                              color: Colors.red),
-                          tooltip: 'Hapus Sertifikat',
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Sertifikat / SPPT Lahan',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                                color: textDark,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                removeCertificate
+                                    ? 'Akan dihapus'
+                                    : replacementCertificate?.name ??
+                                        (land.dokumenSertifikatUrl != null
+                                            ? 'Sudah terunggah'
+                                            : 'Opsional'),
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: removeCertificate
+                                      ? Colors.red
+                                      : (replacementCertificate != null ||
+                                              land.dokumenSertifikatUrl != null)
+                                          ? primaryGreen
+                                          : const Color(0xFF94A3B8),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: isSaving
+                                    ? null
+                                    : () async {
+                                        final image =
+                                            await _pickImageWithSourceChoice(
+                                                sheetContext);
+                                        if (image != null &&
+                                            sheetContext.mounted) {
+                                          setSheetState(() {
+                                            replacementCertificate = image;
+                                            removeCertificate = false;
+                                          });
+                                        }
+                                      },
+                                icon: const Icon(Icons.description_outlined,
+                                    size: 18),
+                                label: const Text('Pilih / Ganti Sertifikat'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: primaryGreen,
+                                  backgroundColor: Colors.white,
+                                  side:
+                                      const BorderSide(color: Color(0xFFA7F3D0)),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 11),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (land.dokumenSertifikatUrl != null &&
+                                !removeCertificate) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFEF2F2),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: const Color(0xFFFECACA)),
+                                ),
+                                child: IconButton(
+                                  onPressed: isSaving
+                                      ? null
+                                      : () => setSheetState(() {
+                                            replacementCertificate = null;
+                                            removeCertificate = true;
+                                          }),
+                                  icon: const Icon(Icons.delete_outline,
+                                      color: Colors.red, size: 20),
+                                  tooltip: 'Hapus Sertifikat',
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: isSaving ? null : saveDocuments,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryGreen,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      minimumSize: const Size.fromHeight(46),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                     child: isSaving
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
-                        : const Text('Simpan Perubahan'),
+                        : const Text(
+                            'Simpan Perubahan',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
                   ),
                 ],
               ),
@@ -2308,25 +2483,6 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.add, size: 15, color: Colors.white),
-              label: const Text('Ajukan Baru',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryGreen,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              onPressed: () => setState(() => _activeNav = 3),
             ),
           ],
         ),
@@ -4448,19 +4604,34 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                     ],
                   ),
                 ],
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 38,
+                  child: OutlinedButton.icon(
                     onPressed: () => _showEditLandDocuments(land),
                     icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: const Text('Ubah Foto / Sertifikat'),
+                    label: const Text(
+                      'Ubah Foto / Sertifikat',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: primaryGreen,
+                      backgroundColor: const Color(0xFFF0FDF4),
+                      side: const BorderSide(color: Color(0xFFBBF7D0)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
                 ),
 
                 // 6. Tombol Aksi: Buka Peta Poligon Lahan
                 if (hasPolygon) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     height: 40,
@@ -4475,7 +4646,7 @@ class _PetaniDashboardScreenState extends State<PetaniDashboardScreen> {
                             fontSize: 12),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0F172A), // Dark slate
+                        backgroundColor: darkEmerald,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10)),
                         elevation: 0,
