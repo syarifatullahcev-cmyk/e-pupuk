@@ -842,107 +842,122 @@ class _PPLDetailPetaniScreenState extends State<PPLDetailPetaniScreen> {
                 ],
               ),
               const Divider(height: 24, color: AppTheme.border),
-              // Kartu e-KTP Digital
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0284C7), Color(0xFF0369A1)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+              // Foto KTP Asli (jika tersedia), fallback ke Kartu e-KTP Digital jika belum ada
+              if (_farmer.fotoKtpUrl != null && _farmer.fotoKtpUrl!.isNotEmpty)
+                ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x220284C7),
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'REPUBLIK INDONESIA',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 12,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    const Text(
-                      'PROVINSI JAWA TIMUR • KABUPATEN MOJOKERTO',
-                      style: TextStyle(
-                        color: Color(0xFFBAE6FD),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 9.5,
-                        letterSpacing: 1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(height: 1, color: Colors.white24),
-                    const SizedBox(height: 10),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _ktpRow('NIK', _farmer.nik,
-                                  isMono: true, isBold: true),
-                              const SizedBox(height: 4),
-                              _ktpRow('Nama', _farmer.nama.toUpperCase(),
-                                  isBold: true),
-                              const SizedBox(height: 4),
-                              _ktpRow('Alamat', _farmer.alamat),
-                              const SizedBox(height: 4),
-                              _ktpRow(
-                                  'Kel/Desa', _farmer.desa ?? 'Mojokerto'),
-                              const SizedBox(height: 4),
-                              _ktpRow('Kecamatan',
-                                  _farmer.kecamatan ?? 'Mojokerto'),
-                              const SizedBox(height: 4),
-                              _ktpRow('Poktan', _farmer.poktan),
-                            ],
-                          ),
+                  child: Container(
+                    width: double.infinity,
+                    color: const Color(0xFFF1F5F9),
+                    child: Image.network(
+                      _farmer.fotoKtpUrl!,
+                      height: 210,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const SizedBox(
+                          height: 210,
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppTheme.border),
                         ),
-                        const SizedBox(width: 12),
-                        Column(
+                        child: Column(
                           children: [
-                            Container(
-                              width: 64,
-                              height: 84,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFDC2626),
-                                borderRadius: BorderRadius.circular(6),
-                                border:
-                                    Border.all(color: Colors.white, width: 1.5),
-                              ),
-                              child: const Icon(Icons.person,
-                                  color: Colors.white, size: 48),
-                            ),
-                            const SizedBox(height: 4),
-                            const Text(
-                              'VERIFIED',
-                              style: TextStyle(
-                                color: Color(0xFF86EFAC),
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.5,
-                              ),
+                            const Icon(Icons.broken_image_outlined,
+                                size: 36, color: AppTheme.textMuted),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Gagal memuat foto KTP (${_farmer.nama})',
+                              style: const TextStyle(
+                                  fontSize: 12, color: AppTheme.textSecondary),
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
-                  ],
+                  ),
+                )
+              else
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF0284C7), Color(0xFF0369A1)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x220284C7),
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'REPUBLIK INDONESIA',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      const Text(
+                        'PROVINSI JAWA TIMUR • KABUPATEN MOJOKERTO',
+                        style: TextStyle(
+                          color: Color(0xFFBAE6FD),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 9.5,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(height: 1, color: Colors.white24),
+                      const SizedBox(height: 10),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _ktpRow('NIK', _farmer.nik,
+                                    isMono: true, isBold: true),
+                                const SizedBox(height: 4),
+                                _ktpRow('Nama', _farmer.nama.toUpperCase(),
+                                    isBold: true),
+                                const SizedBox(height: 4),
+                                _ktpRow('Alamat', _farmer.alamat),
+                                const SizedBox(height: 4),
+                                _ktpRow(
+                                    'Kel/Desa', _farmer.desa ?? 'Mojokerto'),
+                                const SizedBox(height: 4),
+                                _ktpRow('Kecamatan',
+                                    _farmer.kecamatan ?? 'Mojokerto'),
+                                const SizedBox(height: 4),
+                                _ktpRow('Poktan', _farmer.poktan),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               const SizedBox(height: 14),
               // Status Badge
               Container(
@@ -1109,6 +1124,78 @@ class _PPLDetailPetaniScreenState extends State<PPLDetailPetaniScreen> {
                 ],
               ),
               const Divider(height: 24, color: AppTheme.border),
+              if (land.dokumenSertifikatUrl != null &&
+                  land.dokumenSertifikatUrl!.isNotEmpty) ...[
+                const Text(
+                  'SERTIFIKAT / BUKTI KEPEMILIKAN LAHAN',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.darkGreen,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (land.dokumenSertifikatUrl!.toLowerCase().endsWith('.pdf'))
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        launchUrl(Uri.parse(land.dokumenSertifikatUrl!)),
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: const Text('Buka Dokumen Sertifikat (PDF)'),
+                  )
+                else
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: double.infinity,
+                      color: const Color(0xFFF1F5F9),
+                      child: Image.network(
+                        land.dokumenSertifikatUrl!,
+                        height: 200,
+                        width: double.infinity,
+                        fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Text('Gagal memuat foto sertifikat'),
+                        ),
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+              ],
+              if (land.fotoLahanUrl != null &&
+                  land.fotoLahanUrl!.isNotEmpty) ...[
+                const Text(
+                  'FOTO LAHAN TERDAFTAR',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.darkGreen,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: double.infinity,
+                    color: const Color(0xFFF1F5F9),
+                    child: Image.network(
+                      land.fotoLahanUrl!,
+                      height: 180,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('Gagal memuat foto lahan'),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),

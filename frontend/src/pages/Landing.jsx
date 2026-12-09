@@ -13,11 +13,14 @@ import {
   Headphones,
   PhoneCall,
   ChevronRight,
-  Smartphone
+  Smartphone,
+  Download,
+  X
 } from 'lucide-react';
 
 export default function Landing() {
   const navigate = useNavigate();
+  const [showDownloadModal, setShowDownloadModal] = React.useState(false);
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-800">
@@ -90,11 +93,11 @@ export default function Landing() {
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button 
-                  onClick={() => navigate('/register')}
+                  onClick={() => setShowDownloadModal(true)}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Minta Subsidi Pupuk</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <Download className="w-4 h-4" />
+                  <span>Download Aplikasi</span>
                 </button>
 
                 <button 
@@ -506,6 +509,52 @@ export default function Landing() {
           </div>
         </div>
       </footer>
+
+      {showDownloadModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <Smartphone className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Download Aplikasi Android</h3>
+                  <p className="text-[11px] text-slate-500">E-Pupuk Mobile untuk Petani &amp; Petugas PPL</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDownloadModal(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Unduh file installer resmi <strong>e-pupuk-app.apk</strong> untuk memasang aplikasi E-Pupuk di perangkat Android Anda (mengajukan pupuk, survei GPS PPL, dan scan QR karung).
+            </p>
+            <div className="space-y-2.5 pt-1">
+              <a
+                href="/e-pupuk-app.apk"
+                download="e-pupuk-app.apk"
+                className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm"
+              >
+                <Download className="w-4 h-4" />
+                <span>Unduh APK (e-pupuk-app.apk)</span>
+              </a>
+              <a
+                href="https://github.com/syarifatullahcev-cmyk/e-pupuk"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-2"
+              >
+                <span>Buka Halaman Repositori GitHub</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );
