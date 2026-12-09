@@ -14,7 +14,8 @@ from app.models.models import (
 from app.schemas.schemas import (
     DashboardStatsAdmin, ApplicationResponse, DistributionResponse,
     ApplicationAdminVerifyRequest, ApplicationAssignPPLRequest,
-    ApplicationFinalApproveRequest, UserResponse, AuditLogResponse
+    ApplicationFinalApproveRequest, UserResponse, AuditLogResponse,
+    AdminCancelRequest
 )
 
 router = APIRouter(prefix="/api/admin", tags=["Admin Management"])
@@ -469,4 +470,109 @@ def delete_distribution(
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Gagal menghapus QR karung: {str(e)}")
+
+
+@router.post("/applications/{id}/cancel")
+def admin_cancel_application(
+    id: int,
+    payload: AdminCancelRequest,
+    current_user: User = Depends(require_role("ADMIN")),
+    db: Session = Depends(get_db)
+):
+    """
+    Soft-cancel pengajuan dan distribusi berstatus MENUNGGU_PENGAMBILAN tanpa hard delete.
+    Catatan kompatibilitas enum: ApplicationStatus DB belum memiliki nilai DIBATALKAN,
+    sehingga pembatalan resmi Admin menggunakan status terminal DITOLAK_BERKAS dengan
+    jejak AuditLog dan catatan resmi pada pengajuan.
+    """
+    reason = payload.reason.strip()
+    if not reason:
+        raise HTTPException(status_code=400, detail="Alasan pembatalan wajib diisi.")
+
+    app = (
+        db.query(Application)
+        .options(joinedload(Application.farmer), joinedload(Application.distributions))
+        .filter(Application.id == id)
+        .first()
+    )
+    if not app:
+        raise HTTPException(status_code=404, detail="Pengajuan tidak ditemukan.")
+
+    terminal_statuses = {
+        ApplicationStatus.TERSALURKAN,
+        ApplicationStatus.DITOLAK_BERKAS,
+        ApplicationStatus.DITOLAK_LAPANGAN,
+    }
+    if app.status in terminal_statuses:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Pengajuan pada status terminal ({app.status}) tidak dapat dibatalkan.",
+        )
+
+    dist_ids = [d.id for d in (app.distributions or [])]
+    for dist in app.distributions or []:
+        if dist.status_penyaluran == "SELESAI":
+            raise HTTPException(
+                status_code=400,
+                detail=f"Distribusi #{dist.id} sudah selesai dan tidak dapat dibatalkan.",
+            )
+
+    if dist_ids:
+        existing_scan = db.query(QRScan).filter(QRScan.distribution_id.in_(dist_ids)).first()
+        if existing_scan:
+            raise HTTPException(
+                status_code=400,
+                detail="Distribusi yang sudah memiliki riwayat pemindaian QR tidak dapat dibatalkan.",
+            )
+
+    try:
+        old_status = app.status
+        cancelled_dist_ids = []
+        for dist in app.distributions or []:
+            if dist.status_penyaluran == "MENUNGGU_PENGAMBILAN":
+                dist.status_penyaluran = "BATAL"
+                cancelled_dist_ids.append(dist.id)
+
+        # Enum DB belum memiliki DIBATALKAN; gunakan DITOLAK_BERKAS agar kompatibel tanpa migrasi enum.
+        app.status = ApplicationStatus.DITOLAK_BERKAS
+        app.catatan_final_admin = f"[DIBATALKAN ADMIN] {reason}"
+
+        db.add(
+            AuditLog(
+                user_id=current_user.id,
+                action="ADMIN_CANCEL_APPLICATION",
+                resource="applications",
+                resource_id=app.id,
+                details=(
+                    f"Admin {current_user.username} membatalkan pengajuan #{app.id} "
+                    f"({old_status} -> {app.status}). "
+                    f"Distribusi dibatalkan: {cancelled_dist_ids}. Alasan: {reason}"
+                ),
+            )
+        )
+
+        if app.farmer and app.farmer.user_id:
+            db.add(
+                Notification(
+                    user_id=app.farmer.user_id,
+                    judul=f"Pengajuan #{app.id} Dibatalkan",
+                    pesan=f"Pengajuan pupuk Anda dibatalkan oleh Admin. Alasan: {reason}",
+                    tipe="WARNING",
+                )
+            )
+
+        db.commit()
+        return {
+            "success": True,
+            "message": f"Pengajuan #{app.id} berhasil dibatalkan secara resmi.",
+            "application_id": app.id,
+            "old_status": old_status,
+            "new_status": app.status,
+            "cancelled_distribution_ids": cancelled_dist_ids,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Gagal membatalkan pengajuan: {str(e)}")
 

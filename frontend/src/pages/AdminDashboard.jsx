@@ -69,6 +69,9 @@ export default function AdminDashboard() {
   const [showVerifyModal, setShowVerifyModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [showFinalModal, setShowFinalModal] = useState(false);
+  const [cancelModalApp, setCancelModalApp] = useState(null);
+  const [cancelReason, setCancelReason] = useState('');
+  const [isCancelling, setIsCancelling] = useState(false);
 
   // Photo viewer modal state
   const [viewerPhoto, setViewerPhoto] = useState({
@@ -430,6 +433,28 @@ export default function AdminDashboard() {
       }
       const msg = err.response?.data?.detail || err.message || 'Gagal menghapus akun petani.';
       toast.error(msg, { id: toastId });
+    }
+  };
+
+  const handleAdminCancelApplication = async () => {
+    if (!cancelModalApp) return;
+    const reason = cancelReason.trim();
+    if (!reason) {
+      toast.error('Alasan pembatalan wajib diisi.');
+      return;
+    }
+    setIsCancelling(true);
+    const toastId = toast.loading(`Membatalkan pengajuan #${cancelModalApp.id}...`);
+    try {
+      await adminApi.cancelApplication(cancelModalApp.id, { reason });
+      setCancelModalApp(null);
+      setCancelReason('');
+      await fetchData();
+      toast.success(`Pengajuan #${cancelModalApp.id} berhasil dibatalkan.`, { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Gagal membatalkan pengajuan.', { id: toastId });
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -2367,12 +2392,77 @@ export default function AdminDashboard() {
               </div>
               <div className="space-y-2">
                 <h4 className="text-xs font-bold uppercase tracking-wide text-slate-700">Pengajuan Petani</h4>
-                {applications.filter((app) => app.farmer_id === selectedFarmerDetail.id).map((app) => (
-                  <div key={app.id} className="rounded-xl border border-slate-200 p-3 text-xs">
-                    <p>Pengajuan #{app.id} · {app.status}</p>
-                    <p>{app.fertilizer?.nama_pupuk || 'Pupuk belum tersedia'} · {app.jumlah_diajukan} {app.fertilizer?.satuan || 'kg'}</p>
-                  </div>
-                ))}
+                {applications.filter((app) => app.farmer_id === selectedFarmerDetail.id).map((app) => {
+                  const isTerminal = ['TERSALURKAN', 'DITOLAK_BERKAS', 'DITOLAK_LAPANGAN'].includes(app.status);
+                  return (
+                    <div key={app.id} className="rounded-xl border border-slate-200 p-3 text-xs flex items-center justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-slate-900">Pengajuan #{app.id} · {app.status}</p>
+                        <p className="text-slate-600">{app.fertilizer?.nama_pupuk || 'Pupuk belum tersedia'} · {app.jumlah_diajukan} {app.fertilizer?.satuan || 'kg'}</p>
+                      </div>
+                      {!isTerminal && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCancelModalApp(app);
+                            setCancelReason('');
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold hover:bg-rose-100 cursor-pointer shrink-0"
+                        >
+                          Batalkan
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {cancelModalApp && (
+          <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 className="text-base font-bold text-slate-900">Batalkan Pengajuan #{cancelModalApp.id}</h3>
+                <button
+                  type="button"
+                  onClick={() => setCancelModalApp(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-xs text-slate-600">
+                Pengajuan akan dibatalkan secara resmi (soft-cancel) dan distribusi berstatus <strong>MENUNGGU_PENGAMBILAN</strong> akan diubah menjadi <strong>BATAL</strong> dengan jejak audit log.
+              </p>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">Alasan Pembatalan *</label>
+                <textarea
+                  rows={3}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Contoh: Data uji orphan dikonfirmasi tidak berlaku"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-rose-500 focus:outline-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  disabled={isCancelling}
+                  onClick={() => setCancelModalApp(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  Tutup
+                </button>
+                <button
+                  type="button"
+                  disabled={isCancelling || !cancelReason.trim()}
+                  onClick={handleAdminCancelApplication}
+                  className="px-4 py-2 rounded-xl bg-rose-600 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {isCancelling ? 'Memproses...' : 'Konfirmasi Batalkan'}
+                </button>
               </div>
             </div>
           </div>

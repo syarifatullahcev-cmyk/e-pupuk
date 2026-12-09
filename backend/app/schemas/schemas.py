@@ -338,3 +338,15 @@ class DashboardStatsPetani(BaseModel):
     total_lahan: int
     kuota_tersedia_urea: Decimal
     kuota_tersedia_npk: Decimal
+
+
+class AdminCancelRequest(BaseModel):
+    reason: str
+
+    @field_validator("reason")
+    @classmethod
+    def validate_reason_not_empty(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Alasan pembatalan wajib diisi")
+        return cleaned

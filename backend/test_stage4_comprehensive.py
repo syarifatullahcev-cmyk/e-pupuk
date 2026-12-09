@@ -14,6 +14,7 @@ from app.main import app
 from app.models.models import (
     Application,
     ApplicationStatus,
+    AuditLog,
     Commodity,
     Distribution,
     Farmer,
@@ -21,6 +22,7 @@ from app.models.models import (
     Fertilizer,
     FertilizerBatch,
     Land,
+    QRScan,
     User,
     UserRole,
 )
@@ -557,6 +559,187 @@ def test_18_qr_outside_land_location(ctx):
         },
     )
     assert r.status_code == 400, r.text
+
+
+# Admin soft-cancel: preserve application and distribution rows with audit trail.
+def test_admin_soft_cancels_application_and_pending_distributions(ctx):
+    admin = User(
+        username="admin_cancel",
+        email="admin_cancel@test.local",
+        password_hash=get_password_hash("pass123"),
+        role=UserRole.ADMIN,
+    )
+    ctx["db"].add(admin)
+    ctx["db"].flush()
+    application = Application(
+        farmer_id=ctx["f1_id"],
+        land_id=ctx["land1_id"],
+        fertilizer_id=ctx["pupuk_id"],
+        jumlah_diajukan=100,
+        jumlah_disetujui=100,
+        status=ApplicationStatus.DIJADWALKAN_DISTRIBUSI,
+    )
+    ctx["db"].add(application)
+    ctx["db"].flush()
+    distribution = Distribution(
+        application_id=application.id,
+        jumlah_disalurkan=100,
+        status_penyaluran="MENUNGGU_PENGAMBILAN",
+        qr_code_hash="CANCEL-APP-001",
+    )
+    ctx["db"].add(distribution)
+    ctx["db"].commit()
+
+    response = ctx["client"].post(
+        f"/api/admin/applications/{application.id}/cancel",
+        headers=ctx["login"]("admin_cancel"),
+        json={"reason": "Data uji orphan dikonfirmasi tidak berlaku"},
+    )
+
+    assert response.status_code == 200, response.text
+    ctx["db"].refresh(application)
+    ctx["db"].refresh(distribution)
+    assert application.status == ApplicationStatus.DITOLAK_BERKAS
+    assert application.land_id == ctx["land1_id"]
+    assert distribution.status_penyaluran == "BATAL"
+    assert ctx["db"].query(Distribution).filter_by(id=distribution.id).count() == 1
+    audit = ctx["db"].query(AuditLog).filter_by(
+        resource="applications", resource_id=application.id,
+        action="ADMIN_CANCEL_APPLICATION",
+    ).one()
+    assert "Data uji orphan" in audit.details
+
+
+def _seed_admin_user(ctx, username: str = "admin_cancel2"):
+    admin = User(
+        username=username,
+        email=f"{username}@test.local",
+        password_hash=get_password_hash("pass123"),
+        role=UserRole.ADMIN,
+    )
+    ctx["db"].add(admin)
+    ctx["db"].commit()
+    return admin
+
+
+def test_admin_cancel_non_admin_forbidden(ctx):
+    app_id = _create_assigned_application(ctx, ctx["u_ppl1_id"])
+    for uname in ("petani1", "ppl1"):
+        r = ctx["client"].post(
+            f"/api/admin/applications/{app_id}/cancel",
+            headers=ctx["login"](uname),
+            json={"reason": "Coba akses non-admin"},
+        )
+        assert r.status_code == 403, r.text
+
+
+def test_admin_cancel_empty_reason_rejected(ctx):
+    _seed_admin_user(ctx, "admin_empty_reason")
+    app_id = _create_assigned_application(ctx, ctx["u_ppl1_id"])
+    r = ctx["client"].post(
+        f"/api/admin/applications/{app_id}/cancel",
+        headers=ctx["login"]("admin_empty_reason"),
+        json={"reason": "   "},
+    )
+    assert r.status_code in (400, 422), r.text
+
+
+def test_admin_cancel_not_found(ctx):
+    _seed_admin_user(ctx, "admin_not_found")
+    r = ctx["client"].post(
+        "/api/admin/applications/99999/cancel",
+        headers=ctx["login"]("admin_not_found"),
+        json={"reason": "Tidak ditemukan"},
+    )
+    assert r.status_code == 404, r.text
+
+
+def test_admin_cancel_terminal_status_rejected(ctx):
+    _seed_admin_user(ctx, "admin_terminal")
+    for terminal_status in (
+        ApplicationStatus.TERSALURKAN,
+        ApplicationStatus.DITOLAK_BERKAS,
+        ApplicationStatus.DITOLAK_LAPANGAN,
+    ):
+        app_obj = Application(
+            farmer_id=ctx["f1_id"],
+            land_id=ctx["land1_id"],
+            fertilizer_id=ctx["pupuk_id"],
+            jumlah_diajukan=50,
+            status=terminal_status,
+        )
+        ctx["db"].add(app_obj)
+        ctx["db"].commit()
+        r = ctx["client"].post(
+            f"/api/admin/applications/{app_obj.id}/cancel",
+            headers=ctx["login"]("admin_terminal"),
+            json={"reason": "Coba batalkan status terminal"},
+        )
+        assert r.status_code == 400, r.text
+
+
+def test_admin_cancel_completed_or_scanned_distribution_rejected(ctx):
+    _seed_admin_user(ctx, "admin_dist_guard")
+    headers = ctx["login"]("admin_dist_guard")
+
+    # Kasus 1: Distribusi sudah SELESAI
+    app_done = Application(
+        farmer_id=ctx["f1_id"],
+        land_id=ctx["land1_id"],
+        fertilizer_id=ctx["pupuk_id"],
+        jumlah_diajukan=50,
+        status=ApplicationStatus.DIJADWALKAN_DISTRIBUSI,
+    )
+    ctx["db"].add(app_done)
+    ctx["db"].flush()
+    dist_done = Distribution(
+        application_id=app_done.id,
+        jumlah_disalurkan=50,
+        status_penyaluran="SELESAI",
+        qr_code_hash="DONE-001",
+    )
+    ctx["db"].add(dist_done)
+    ctx["db"].commit()
+    r1 = ctx["client"].post(
+        f"/api/admin/applications/{app_done.id}/cancel",
+        headers=headers,
+        json={"reason": "Sudah selesai"},
+    )
+    assert r1.status_code == 400, r1.text
+
+    # Kasus 2: Distribusi punya QRScan
+    app_scanned = Application(
+        farmer_id=ctx["f1_id"],
+        land_id=ctx["land1_id"],
+        fertilizer_id=ctx["pupuk_id"],
+        jumlah_diajukan=50,
+        status=ApplicationStatus.DIJADWALKAN_DISTRIBUSI,
+    )
+    ctx["db"].add(app_scanned)
+    ctx["db"].flush()
+    dist_scanned = Distribution(
+        application_id=app_scanned.id,
+        jumlah_disalurkan=50,
+        status_penyaluran="MENUNGGU_PENGAMBILAN",
+        qr_code_hash="SCANNED-001",
+    )
+    ctx["db"].add(dist_scanned)
+    ctx["db"].flush()
+    scan = QRScan(
+        distribution_id=dist_scanned.id,
+        scanner_user_id=ctx["u_ppl1_id"],
+        latitude=-7.5264,
+        longitude=112.5342,
+        validation_status="VALID",
+    )
+    ctx["db"].add(scan)
+    ctx["db"].commit()
+    r2 = ctx["client"].post(
+        f"/api/admin/applications/{app_scanned.id}/cancel",
+        headers=headers,
+        json={"reason": "Sudah pernah di-scan"},
+    )
+    assert r2.status_code == 400, r2.text
 
 
 # 20. Response nested relation dengan field nullable
