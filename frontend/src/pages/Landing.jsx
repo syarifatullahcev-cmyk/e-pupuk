@@ -55,16 +55,10 @@ export default function Landing() {
             {/* Action Buttons */}
             <div className="flex items-center gap-4">
               <button 
-                onClick={() => navigate('/login')}
-                className="text-slate-700 hover:text-emerald-600 text-sm font-semibold transition-colors cursor-pointer"
+                onClick={() => navigate('/login/admin')}
+                className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-sm transition-all cursor-pointer"
               >
-                Masuk
-              </button>
-              <button 
-                onClick={() => navigate('/register')}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-sm transition-all cursor-pointer"
-              >
-                Daftar Petani
+                Masuk Portal Admin
               </button>
             </div>
 
@@ -186,15 +180,12 @@ export default function Landing() {
 
               <div className="space-y-3 pt-4">
                 <button
-                  onClick={() => navigate('/login/petani')}
+                  onClick={() => navigate('/login/admin')}
                   className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
-                  <span>Masuk Portal Petani</span>
+                  <span>Akses via Aplikasi Mobile / Admin</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-                <p className="text-center text-[11px] text-emerald-700 hover:underline cursor-pointer" onClick={() => navigate('/register')}>
-                  Belum punya akun? Daftar Sekarang
-                </p>
               </div>
             </div>
 
@@ -271,10 +262,10 @@ export default function Landing() {
 
               <div className="pt-4">
                 <button
-                  onClick={() => navigate('/login/ppl')}
+                  onClick={() => navigate('/login/admin')}
                   className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
-                  <span>Masuk Portal PPL</span>
+                  <span>Akses via Aplikasi Mobile / Admin</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -481,10 +472,10 @@ export default function Landing() {
             <div>
               <p className="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Akses Cepat</p>
               <ul className="space-y-1.5 text-[11px] text-slate-400">
-                <li><button onClick={() => navigate('/login/petani')} className="hover:text-emerald-400 transition cursor-pointer">Portal Petani & Poktan</button></li>
-                <li><button onClick={() => navigate('/login/ppl')} className="hover:text-emerald-400 transition cursor-pointer">Portal Petugas Lapangan (PPL)</button></li>
+                <li><button onClick={() => navigate('/login/admin')} className="hover:text-emerald-400 transition cursor-pointer">Portal Petani & Poktan (Mobile / Admin)</button></li>
+                <li><button onClick={() => navigate('/login/admin')} className="hover:text-emerald-400 transition cursor-pointer">Portal Petugas Lapangan (Mobile / Admin)</button></li>
                 <li><button onClick={() => navigate('/login/admin')} className="hover:text-emerald-400 transition cursor-pointer">Portal Admin Disperta</button></li>
-                <li><button onClick={() => navigate('/login/petani')} className="hover:text-emerald-400 transition cursor-pointer">Cek Status NIK Alokasi</button></li>
+                <li><button onClick={() => navigate('/login/admin')} className="hover:text-emerald-400 transition cursor-pointer">Cek Status NIK Alokasi</button></li>
                 <li><a href="https://mojokertokab.go.id" target="_blank" rel="noreferrer" className="hover:text-emerald-400 transition">Portal Pemkab Mojokerto</a></li>
               </ul>
             </div>
