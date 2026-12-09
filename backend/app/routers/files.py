@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.config import settings
 from app.core.dependencies import get_current_user, log_audit_action
-from app.services.file_storage import save_upload_file
-from app.models.models import User
+from app.services.file_storage import save_upload_file, ensure_uploaded_files_table
+from app.models.models import User, UploadedFile
 
 router = APIRouter(tags=["Files"])
 
@@ -47,7 +47,7 @@ async def upload_file_endpoint(
             detail="Foto pupuk harus berupa JPG, PNG, atau WEBP.",
         )
 
-    url = await save_upload_file(file, category)
+    url = await save_upload_file(file, category, db=db)
     log_audit_action(
         db,
         user_id=current_user.id,
@@ -57,6 +57,26 @@ async def upload_file_endpoint(
     )
     return {"url": url, "filename": Path(url).name, "category": category}
 
+
+def _serve_uploaded_file(category: str, directory: Path, filename: str, fallback_label: str, db: Session):
+    file_path = _safe_file_path(directory, filename)
+    ext = Path(filename).suffix.lower()
+    default_media_type = "application/pdf" if ext == ".pdf" else "image/jpeg"
+    if file_path.is_file():
+        return FileResponse(path=str(file_path), media_type=default_media_type, filename=filename)
+
+    ensure_uploaded_files_table(db)
+    stored = (
+        db.query(UploadedFile)
+        .filter(UploadedFile.category == category, UploadedFile.filename == filename)
+        .first()
+    )
+    if stored:
+        return Response(content=stored.data, media_type=stored.content_type or default_media_type)
+
+    return get_fallback_image(fallback_label)
+
+
 @router.get("/files/ktp/{filename}")
 def get_ktp_file(
     filename: str,
@@ -65,53 +85,35 @@ def get_ktp_file(
     # Optional token query param for direct <img> tags
     token: str = None
 ):
-    file_path = _safe_file_path(settings.KTP_DIR, filename)
-    if not file_path.exists():
-        return get_fallback_image("KTP Petani")
+    response = _serve_uploaded_file("ktp", settings.KTP_DIR, filename, "KTP Petani", db)
+    if isinstance(response, FileResponse) or response.media_type != "image/jpeg" or len(response.body) > 0:
+        client_ip = request.client.host if request.client else "unknown"
+        log_audit_action(
+            db,
+            user_id=None,
+            action="ACCESS_KTP",
+            resource="ktp_file",
+            details=f"File {filename} accessed",
+            ip_address=client_ip
+        )
+    return response
 
-    # Audit log access
-    client_ip = request.client.host if request.client else "unknown"
-    log_audit_action(
-        db,
-        user_id=None,
-        action="ACCESS_KTP",
-        resource="ktp_file",
-        details=f"File {filename} accessed",
-        ip_address=client_ip
-    )
-    
-    return FileResponse(
-        path=str(file_path),
-        media_type="image/jpeg",
-        filename=filename
-    )
 
 @router.get("/files/lahan/{filename}")
-def get_lahan_file(filename: str):
-    file_path = _safe_file_path(settings.LAHAN_DIR, filename)
-    if not file_path.exists():
-        return get_fallback_image("Foto Lahan Pertanian")
-    return FileResponse(path=str(file_path), filename=filename)
+def get_lahan_file(filename: str, db: Session = Depends(get_db)):
+    return _serve_uploaded_file("lahan", settings.LAHAN_DIR, filename, "Foto Lahan Pertanian", db)
+
 
 @router.get("/files/survei/{filename}")
-def get_survei_file(filename: str):
-    file_path = _safe_file_path(settings.SURVEI_DIR, filename)
-    if not file_path.exists():
-        return get_fallback_image("Foto Survei Lapangan PPL")
-    return FileResponse(path=str(file_path), filename=filename)
+def get_survei_file(filename: str, db: Session = Depends(get_db)):
+    return _serve_uploaded_file("survei", settings.SURVEI_DIR, filename, "Foto Survei Lapangan PPL", db)
+
 
 @router.get("/files/sertifikat/{filename}")
-def get_sertifikat_file(filename: str):
-    file_path = _safe_file_path(settings.SERTIFIKAT_DIR, filename)
-    if not file_path.exists():
-        return get_fallback_image("Dokumen Sertifikat Lahan")
-    ext = Path(filename).suffix.lower()
-    media_type = "application/pdf" if ext == ".pdf" else "image/jpeg"
-    return FileResponse(path=str(file_path), media_type=media_type, filename=filename)
+def get_sertifikat_file(filename: str, db: Session = Depends(get_db)):
+    return _serve_uploaded_file("sertifikat", settings.SERTIFIKAT_DIR, filename, "Dokumen Sertifikat Lahan", db)
+
 
 @router.get("/files/pupuk/{filename}")
-def get_pupuk_file(filename: str):
-    file_path = _safe_file_path(settings.PUPUK_DIR, filename)
-    if not file_path.is_file():
-        return get_fallback_image("Foto Pembukaan Karung Pupuk")
-    return FileResponse(path=str(file_path), filename=filename)
+def get_pupuk_file(filename: str, db: Session = Depends(get_db)):
+    return _serve_uploaded_file("pupuk", settings.PUPUK_DIR, filename, "Foto Pembukaan Karung Pupuk", db)

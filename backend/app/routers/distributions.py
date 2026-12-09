@@ -10,8 +10,9 @@ from app.core.config import settings
 from app.core.geo import calculate_distance_meters
 from app.models.models import (
     User, Farmer, Application, ApplicationStatus, Distribution,
-    QRScan, Notification
+    QRScan, Notification, UploadedFile
 )
+from app.services.file_storage import ensure_uploaded_files_table
 from app.schemas.schemas import (
     DistributionResponse, QRScanRequest, QRScanResponse, NotificationResponse
 )
@@ -100,12 +101,23 @@ def scan_and_redeem_qr(
         raise HTTPException(status_code=403, detail="Hanya petani yang dapat memindai QR pupuk")
 
     photo_path = data.foto_pupuk_url.removeprefix("/files/pupuk/")
-    if (
-        not data.foto_pupuk_url.startswith("/files/pupuk/")
-        or not photo_path
-        or Path(photo_path).name != photo_path
-        or not (settings.PUPUK_DIR / photo_path).is_file()
-    ):
+    valid_path = (
+        data.foto_pupuk_url.startswith("/files/pupuk/")
+        and bool(photo_path)
+        and Path(photo_path).name == photo_path
+    )
+    has_file = False
+    if valid_path:
+        has_file = (settings.PUPUK_DIR / photo_path).is_file()
+        if not has_file:
+            ensure_uploaded_files_table(db)
+            has_file = (
+                db.query(UploadedFile)
+                .filter(UploadedFile.category == "pupuk", UploadedFile.filename == photo_path)
+                .first()
+                is not None
+            )
+    if not has_file:
         raise HTTPException(status_code=400, detail="Foto pupuk wajib diunggah sebelum pemindaian")
 
     farmer = db.query(Farmer).filter(Farmer.user_id == current_user.id).first()

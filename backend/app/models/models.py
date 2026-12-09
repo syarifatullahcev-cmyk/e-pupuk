@@ -1,8 +1,9 @@
 import datetime
 from sqlalchemy import (
     Column, Integer, String, Text, Numeric, Boolean,
-    DateTime, Date, ForeignKey, Enum as SQLEnum, JSON
+    DateTime, Date, ForeignKey, Enum as SQLEnum, JSON, LargeBinary
 )
+from sqlalchemy.dialects.mysql import MEDIUMBLOB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -269,3 +270,15 @@ class AuditLog(Base):
     created_at = Column(DateTime, server_default=func.now())
 
     user = relationship("User", back_populates="audit_logs")
+
+
+class UploadedFile(Base):
+    """Penyimpanan permanen file upload agar bertahan melewati cold-start serverless (Vercel)."""
+    __tablename__ = "uploaded_files"
+
+    id = Column(Integer, primary_key=True, index=True)
+    category = Column(String(32), nullable=False, index=True)
+    filename = Column(String(150), nullable=False, unique=True, index=True)
+    content_type = Column(String(100), nullable=False)
+    data = Column(LargeBinary().with_variant(MEDIUMBLOB, "mysql"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())

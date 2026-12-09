@@ -742,6 +742,32 @@ def test_admin_cancel_completed_or_scanned_distribution_rejected(ctx):
     assert r2.status_code == 400, r2.text
 
 
+def test_uploaded_file_persists_in_db_after_disk_eviction(ctx):
+    from pathlib import Path
+    from app.core.config import settings
+
+    headers = ctx["login"]("petani1")
+    png_bytes = _make_png_bytes()
+    up = ctx["client"].post(
+        "/api/files/upload",
+        headers=headers,
+        data={"category": "sertifikat"},
+        files={"file": ("sertifikat_asli.png", png_bytes, "image/png")},
+    )
+    assert up.status_code == 200, up.text
+    url_path = up.json()["url"]
+    filename = Path(url_path).name
+
+    # Simulasi serverless cold-start: file di disk /tmp terhapus
+    disk_file = settings.SERTIFIKAT_DIR / filename
+    if disk_file.exists():
+        disk_file.unlink()
+
+    res = ctx["client"].get(url_path)
+    assert res.status_code == 200
+    assert res.content == png_bytes
+
+
 # 20. Response nested relation dengan field nullable
 def test_20_nested_relation_nullable_fields(ctx):
     headers = ctx["login"]("petani1")
