@@ -102,7 +102,7 @@ export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuthStore();
 
-  const [activePortal, setActivePortal] = useState('petani');
+  const [activePortal, setActivePortal] = useState('admin');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -110,20 +110,10 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (portalRole && PORTAL_CONFIG[portalRole.toLowerCase()]) {
-      setActivePortal(portalRole.toLowerCase());
-    }
+    setActivePortal('admin');
   }, [portalRole]);
 
-  const handlePortalSwitch = (portalKey) => {
-    setActivePortal(portalKey);
-    setError('');
-    setUsername('');
-    setPassword('');
-    navigate(`/login/${portalKey}`);
-  };
-
-  const currentConfig = PORTAL_CONFIG[activePortal] || PORTAL_CONFIG.petani;
+  const currentConfig = PORTAL_CONFIG.admin;
 
   // Mapping portal ke role yang diizinkan
   const PORTAL_ROLE_MAP = {
@@ -240,33 +230,7 @@ export default function Login() {
           <div className="md:col-span-6 lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
             <div>
               
-              {/* Role Switcher Tabs */}
-              <div className="mb-5">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  PILIH PORTAL MASUK:
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1 bg-[#f1f5f9] rounded-xl border border-slate-200/60">
-                  {Object.values(PORTAL_CONFIG).map((p) => {
-                    const Icon = p.icon;
-                    const isActive = activePortal === p.id;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => handlePortalSwitch(p.id)}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          isActive 
-                            ? p.activeTab 
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate text-[11px]">{p.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {/* Portal Admin Dinas Only (Petani & PPL menggunakan aplikasi mobile) */}
 
               {/* Title & Subtitle */}
               <div className="mb-5">
