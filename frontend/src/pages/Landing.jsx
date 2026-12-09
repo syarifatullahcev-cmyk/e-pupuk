@@ -12,7 +12,8 @@ import {
   QrCode, 
   Headphones,
   PhoneCall,
-  ChevronRight
+  ChevronRight,
+  Smartphone
 } from 'lucide-react';
 
 export default function Landing() {
@@ -178,14 +179,11 @@ export default function Landing() {
                 </div>
               </div>
 
-              <div className="space-y-3 pt-4">
-                <button
-                  onClick={() => navigate('/login/admin')}
-                  className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                >
-                  <span>Akses via Aplikasi Mobile / Admin</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+              <div className="pt-4">
+                <div className="w-full py-3 px-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2">
+                  <Smartphone className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>Akses Melalui Aplikasi Android E-Pupuk</span>
+                </div>
               </div>
             </div>
 
@@ -261,13 +259,10 @@ export default function Landing() {
               </div>
 
               <div className="pt-4">
-                <button
-                  onClick={() => navigate('/login/admin')}
-                  className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                >
-                  <span>Akses via Aplikasi Mobile / Admin</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <div className="w-full py-3 px-4 bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2">
+                  <Smartphone className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>Akses Melalui Aplikasi Android E-Pupuk</span>
+                </div>
               </div>
             </div>
 
