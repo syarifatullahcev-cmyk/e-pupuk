@@ -53,89 +53,101 @@ class _PPLNotificationsButtonState extends State<PPLNotificationsButton> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         builder: (bottomSheetContext) => StatefulBuilder(
-          builder: (context, setSheetState) => Container(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.75,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFCBD5E1),
-                      borderRadius: BorderRadius.circular(2),
+          builder: (context, setSheetState) => SafeArea(
+            top: false,
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.78,
+              ),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCBD5E1),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: AppTheme.lightGreen,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.notifications_active_rounded,
-                            size: 18,
-                            color: AppTheme.primaryGreen,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        const Text(
-                          'Pemberitahuan Tugas PPL',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_unreadCount > 0)
-                      TextButton(
-                        onPressed: () async {
-                          try {
-                            await PPLService.markAllNotificationsRead();
-                          } catch (_) {
-                            for (final n in _cachedNotifs) {
-                              final id = n['id'];
-                              if (id is int && n['is_read'] != true) {
-                                await PPLService.markNotificationRead(id)
-                                    .catchError((_) {});
-                              }
-                            }
-                          }
-                          if (mounted) {
-                            setState(() {
-                              for (var n in _cachedNotifs) {
-                                n['is_read'] = true;
-                              }
-                              _unreadCount = 0;
-                            });
-                            setSheetState(() {});
-                          }
-                        },
-                        child: const Text(
-                          'Tandai Semua Dibaca',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            color: AppTheme.primaryGreen,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(7),
+                              decoration: BoxDecoration(
+                                color: AppTheme.lightGreen,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.notifications_active_rounded,
+                                size: 18,
+                                color: AppTheme.primaryGreen,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Flexible(
+                              child: Text(
+                                'Pemberitahuan Tugas PPL',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                  ],
-                ),
+                      if (_unreadCount > 0)
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () async {
+                            try {
+                              await PPLService.markAllNotificationsRead();
+                            } catch (_) {
+                              for (final n in _cachedNotifs) {
+                                final id = n['id'];
+                                if (id is int && n['is_read'] != true) {
+                                  await PPLService.markNotificationRead(id)
+                                      .catchError((_) {});
+                                }
+                              }
+                            }
+                            if (mounted) {
+                              setState(() {
+                                for (var n in _cachedNotifs) {
+                                  n['is_read'] = true;
+                                }
+                                _unreadCount = 0;
+                              });
+                              setSheetState(() {});
+                            }
+                          },
+                          child: const Text(
+                            'Tandai Dibaca',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: AppTheme.primaryGreen,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 const Divider(height: 20),
                 if (_cachedNotifs.isEmpty)
                   const Padding(
@@ -266,6 +278,7 @@ class _PPLNotificationsButtonState extends State<PPLNotificationsButton> {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ),

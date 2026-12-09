@@ -2336,15 +2336,6 @@ export default function AdminDashboard() {
                 </button>
               </div>
             </div>
-            <div className="pt-3 border-t border-slate-100 flex justify-end">
-              <button
-                type="button"
-                onClick={() => handleDeleteFarmer(selectedFarmerDetail)}
-                className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors"
-              >
-                <Trash2 className="w-4 h-4" /> Hapus Akun Petani
-              </button>
-            </div>
           </div>
         )}
 
@@ -2415,6 +2406,15 @@ export default function AdminDashboard() {
                     </div>
                   );
                 })}
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => handleDeleteFarmer(selectedFarmerDetail)}
+                  className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-2 cursor-pointer transition-colors"
+                >
+                  <Trash2 className="w-4 h-4" /> Hapus Akun Petani
+                </button>
               </div>
             </div>
           </div>

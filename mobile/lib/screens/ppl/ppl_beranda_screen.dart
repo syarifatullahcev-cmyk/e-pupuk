@@ -310,13 +310,18 @@ class _PPLBerandaScreenState extends State<PPLBerandaScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Belum Disurvei',
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSecondary,
-                              fontWeight: FontWeight.w500),
+                        const Expanded(
+                          child: Text(
+                            'Belum Disurvei',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.textSecondary,
+                                fontWeight: FontWeight.w500),
+                          ),
                         ),
+                        const SizedBox(width: 4),
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
@@ -363,13 +368,18 @@ class _PPLBerandaScreenState extends State<PPLBerandaScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Menunggu Validasi',
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.textSecondary,
-                              fontWeight: FontWeight.w500),
+                        const Expanded(
+                          child: Text(
+                            'Menunggu Validasi',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.textSecondary,
+                                fontWeight: FontWeight.w500),
+                          ),
                         ),
+                        const SizedBox(width: 4),
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
